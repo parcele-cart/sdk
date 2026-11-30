@@ -35,10 +35,24 @@ vendas, recebíveis e simulador de taxas.
 
 ## 2. Instalação
 
-> O pacote ainda não foi publicado no Maven Central. Os trechos abaixo valem a
-> partir da primeira versão publicada. Até lá, instale no seu repositório
-> local com `./mvnw install` (dentro de `java/`) e use `mavenLocal()` no
-> Gradle.
+**Passo 1.** Baixe da [Release `java-v0.1.0`](https://github.com/parcele-cart/sdk/releases/tag/java-v0.1.0)
+o `.jar` e o `.pom` (pelo navegador ou com o `curl`) e instale no seu
+repositório Maven local (`~/.m2`):
+
+```bash
+curl -LO https://github.com/parcele-cart/sdk/releases/download/java-v0.1.0/parcelecart-sdk-0.1.0.jar
+curl -LO https://github.com/parcele-cart/sdk/releases/download/java-v0.1.0/parcelecart-sdk-0.1.0.pom
+mvn install:install-file -Dfile=parcelecart-sdk-0.1.0.jar -DpomFile=parcelecart-sdk-0.1.0.pom
+```
+
+O `.pom` é o que registra a dependência do Jackson; não instale só o `.jar`.
+
+> O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+> não pelo Maven Central. Para atualizar, baixe os arquivos da nova versão, rode o
+> `install:install-file` de novo e troque a versão na dependência. O pacote
+> continua o mesmo: `br.com.parcelecart.sdk`.
+
+**Passo 2.** Declare a dependência.
 
 **Maven** (`pom.xml`):
 
@@ -53,6 +67,11 @@ vendas, recebíveis e simulador de taxas.
 **Gradle** (Kotlin, `build.gradle.kts`):
 
 ```kotlin
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
     implementation("br.com.parcelecart:parcelecart-sdk:0.1.0")
 }
@@ -61,6 +80,11 @@ dependencies {
 **Gradle** (Groovy, `build.gradle`):
 
 ```groovy
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
     implementation 'br.com.parcelecart:parcelecart-sdk:0.1.0'
 }

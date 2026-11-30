@@ -55,17 +55,46 @@ O NuGet escolhe sozinho a versão certa da biblioteca para o seu projeto:
 
 ## 2. Instalação
 
-> O pacote ainda não foi publicado no NuGet. Os comandos abaixo valem a partir
-> da primeira versão publicada.
+**Passo 1.** Baixe o
+[`ParceleCart.Sdk.0.1.0.nupkg`](https://github.com/parcele-cart/sdk/releases/download/csharp-v0.1.0/ParceleCart.Sdk.0.1.0.nupkg)
+e salve numa pasta `pacotes`, ao lado da sua solução (`.sln`).
+
+**Passo 2.** Na mesma pasta da solução, crie o `nuget.config` (se já existir,
+acrescente a fonte e o mapeamento nele):
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="parcelecart" value="./pacotes" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="parcelecart">
+      <package pattern="ParceleCart.*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>
+```
+
+O `packageSourceMapping` faz os pacotes `ParceleCart.*` virem só da pasta
+`pacotes`, nunca do nuget.org, onde alguém poderia publicar um pacote falso com
+o mesmo nome; o resto (como o `Newtonsoft.Json`) continua vindo do nuget.org. O
+mapeamento precisa do NuGet 6 ou mais novo (Visual Studio 2022 ou .NET SDK 6+).
+
+**Passo 3.** Instale:
 
 ```bash
-dotnet add package ParceleCart.Sdk
+dotnet add package ParceleCart.Sdk --version 0.1.0
 ```
 
 No Visual Studio (Console do Gerenciador de Pacotes):
 
 ```powershell
-Install-Package ParceleCart.Sdk
+Install-Package ParceleCart.Sdk -Version 0.1.0
 ```
 
 Ou direto no `.csproj` / `.vbproj`:
@@ -76,6 +105,11 @@ Ou direto no `.csproj` / `.vbproj`:
 
 O pacote traz junto o `Newtonsoft.Json` 13.0.3 (ou mais novo, se o seu projeto
 já usar).
+
+> O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+> não pelo nuget.org. Para atualizar, salve o `.nupkg` da nova versão na pasta
+> `pacotes` e troque a versão no comando (ou no `PackageReference`). O namespace
+> continua o mesmo: `ParceleCart.Sdk`.
 
 ## 3. Primeiros passos
 
@@ -630,6 +664,8 @@ csharp/
 - A versão fica só em `<Version>` do `ParceleCart.Sdk.csproj`; o `User-Agent`
   (`parcelecart-sdk-csharp/<versão>`) lê do assembly (há teste).
 - Tag de publicação: `csharp-vX.Y.Z`.
-- Antes da primeira publicação: reservar o prefixo `ParceleCart` no nuget.org.
+- A tag `csharp-vX.Y.Z` (igual à `<Version>`) dispara o workflow
+  `../.github/workflows/csharp-release.yml`, que roda os testes e anexa o
+  `.nupkg` a uma Release do GitHub. O pacote não vai para o nuget.org.
 
 As regras comuns às linguagens estão em [`../CONTRIBUTING.md`](../CONTRIBUTING.md).

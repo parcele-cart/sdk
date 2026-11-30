@@ -1,0 +1,57 @@
+name: SDK Delphi (release)
+
+# Publica as units do SDK Delphi (delphi/src) como .zip numa Release do GitHub.
+# Dispara ao enviar uma tag delphi-vX.Y.Z, que precisa bater com a version do boss.json
+# e com ParceleCartSdkVersion (delphi/src/ParceleCart.Http.pas).
+# Não há compilador Delphi no CI: antes da tag, valide no Windows seguindo delphi/VALIDAR.md.
+on:
+  push:
+    tags: ['delphi-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # criar a Release e anexar o .zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Conferir versão da tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#delphi-v}"
+          BOSS_VERSION="$(node -p "require('./boss.json').version")"
+          PAS_VERSION="$(sed -n "s/^ *ParceleCartSdkVersion = '\(.*\)';.*/\1/p" delphi/src/ParceleCart.Http.pas)"
+          if [ "$TAG_VERSION" != "$BOSS_VERSION" ] || [ "$TAG_VERSION" != "$PAS_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME (versão $TAG_VERSION) diferente da version do boss.json ($BOSS_VERSION) ou de ParceleCartSdkVersion em delphi/src/ParceleCart.Http.pas ($PAS_VERSION)."
+            exit 1
+          fi
+      - run: node delphi/scripts/generate-models.mjs --check
+      # Fontes Delphi precisam ser ASCII puro (o Delphi 7 não lê UTF-8).
+      - name: Fontes Delphi em ASCII
+        run: |
+          if LC_ALL=C grep -n -P '[^\x00-\x7F]' delphi/src/*.pas delphi/tests/*.pas delphi/tests/*.dpr delphi/samples/*.dpr; then
+            echo "Há caractere fora do ASCII nas fontes Delphi acima. Use #nnn nos textos e tire o acento dos comentários."
+            exit 1
+          fi
+      # As units ficam na raiz do .zip (é a pasta que vai no Library Path), com o LICENSE.
+      - name: Gerar o .zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#delphi-v}"
+          (cd delphi/src && zip -X "$GITHUB_WORKSPACE/parcelecart-sdk-delphi-$VERSION.zip" ./*.pas)
+          zip -j -X "parcelecart-sdk-delphi-$VERSION.zip" LICENSE
+      - name: Criar a Release com o .zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#delphi-v}"
+          gh release create "$GITHUB_REF_NAME" "parcelecart-sdk-delphi-$VERSION.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SDK Delphi $VERSION" \
+            --notes "Instalação manual: descompacte parcelecart-sdk-delphi-$VERSION.zip numa pasta e coloque essa pasta no Library Path (ou no Search path do projeto). Detalhes em delphi/README.md."

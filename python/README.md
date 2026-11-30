@@ -35,16 +35,23 @@ vendas, recebíveis e simulador de taxas.
 
 ## 2. Instalação
 
-> O pacote ainda não foi publicado no PyPI. Os comandos abaixo valem a partir
-> da primeira versão publicada.
-
 ```bash
-pip install parcelecart
+pip install https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
 # ou
-poetry add parcelecart
+poetry add https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
 # ou
-uv add parcelecart
+uv add https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
 ```
+
+No `requirements.txt`:
+
+```text
+parcelecart @ https://github.com/parcele-cart/sdk/releases/download/python-v0.1.0/parcelecart-0.1.0-py3-none-any.whl
+```
+
+> O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+> não pelo PyPI. Para atualizar, troque a versão no link (nas duas posições) e rode
+> o comando de novo. O `import` continua o mesmo: `from parcelecart import ParceleCart`.
 
 Não instala nenhuma outra biblioteca.
 

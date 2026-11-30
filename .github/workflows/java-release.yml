@@ -1,0 +1,64 @@
+name: Java (release)
+
+# Publica o SDK Java como .jar + .pom numa Release do GitHub (não vai para o Maven Central).
+# Dispara ao enviar uma tag java-vX.Y.Z, que precisa bater com a version de java/pom.xml.
+on:
+  push:
+    tags: ['java-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # criar a Release e anexar o .jar e o .pom
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # A tag java-vX.Y.Z precisa ser igual à version do pom.xml (sem -SNAPSHOT).
+      - name: Conferir versão da tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#java-v}"
+          POM_VERSION="$(./mvnw -q -B org.apache.maven.plugins:maven-help-plugin:3.5.1:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "$TAG_VERSION" != "$POM_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME (versão $TAG_VERSION) diferente da version do java/pom.xml ($POM_VERSION)."
+            exit 1
+          fi
+
+      - name: Modelos em dia com o openapi.json
+        run: node scripts/generate-models.mjs --check
+
+      # Testes sem rede (U01–U17) e o jar em target/parcelecart-sdk-X.Y.Z.jar.
+      - name: Build e testes
+        run: ./mvnw -B verify
+
+      # O .pom vai junto para o mvn install:install-file registrar a dependência do Jackson.
+      - name: Criar a Release com o .jar e o .pom
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#java-v}"
+          cp pom.xml "target/parcelecart-sdk-$VERSION.pom"
+          gh release create "$GITHUB_REF_NAME" \
+            "target/parcelecart-sdk-$VERSION.jar" \
+            "target/parcelecart-sdk-$VERSION.pom" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SDK Java $VERSION" \
+            --notes "Instalação: baixe parcelecart-sdk-$VERSION.jar e parcelecart-sdk-$VERSION.pom e rode mvn install:install-file -Dfile=parcelecart-sdk-$VERSION.jar -DpomFile=parcelecart-sdk-$VERSION.pom (passo a passo em java/README.md)."
