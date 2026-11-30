@@ -1,0 +1,42 @@
+# Node
+node_modules/
+node/dist/
+*.tgz
+
+# Java
+java/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Editores e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Segredos: nunca versionar
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+python/dist/
+python/build/
+*.egg-info/
+
+# .NET
+csharp/**/bin/
+csharp/**/obj/
+*.nupkg
+
+# PHP
+php/vendor/
+.phpunit.result.cache
+.phpunit.cache/
+
+# Copiado do LICENSE da raiz no npm pack
+node/LICENSE

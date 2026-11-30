@@ -1,0 +1,8 @@
+{
+  "message": [
+    "valueLiquid deve ser maior que zero",
+    "expirationDate deve estar no formato AAAA-MM-DD"
+  ],
+  "statusCode": 400,
+  "path": "/v1/payment-link"
+}

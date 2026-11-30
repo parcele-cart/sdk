@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Testes sem rede (U01–U18): `vendor/bin/phpunit`.
+  Cenários contra a API (E01–E18), grupo e2e, ficam de fora por padrão:
+  rode com a opção de grupo e2e (veja o README); sem as variáveis de ambiente, aparecem como pulados.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheResultFile=".phpunit.cache/test-results"
+         colors="true"
+         failOnRisky="true"
+         failOnWarning="true"
+         convertDeprecationsToExceptions="true"
+         beStrictAboutOutputDuringTests="true"
+         beStrictAboutTodoAnnotatedTests="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="e2e">
+            <directory>tests/E2e</directory>
+        </testsuite>
+    </testsuites>
+    <groups>
+        <exclude>
+            <group>e2e</group>
+        </exclude>
+    </groups>
+</phpunit>

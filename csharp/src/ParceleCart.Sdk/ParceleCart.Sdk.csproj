@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      net462:         .NET Framework 4.6.2+ (sistemas Windows legados), sem as fachadas do netstandard.
+      netstandard2.0: .NET Framework 4.6.1 e outras plataformas (.NET Core, .NET 5–7, Mono).
+      net8.0:         .NET 8 e 9. Fora de suporte da Microsoft desde 10/11/2026, mas apps que ainda
+                      estão nele ganham o SocketsHttpHandler com PooledConnectionLifetime (respeita
+                      mudança de DNS num cliente de vida longa), que o netstandard2.0 não tem.
+      net10.0:        .NET 10+ (LTS).
+      O mesmo pacote serve ao C# e ao VB.NET.
+    -->
+    <TargetFrameworks>netstandard2.0;net462;net8.0;net10.0</TargetFrameworks>
+    <!-- net8.0 é mantido de propósito (ver acima). O SDK 10.0.404 ainda não avisa, mas um SDK mais novo no CI
+         pode emitir NETSDK1138 (framework fora de suporte) e quebrar o build com TreatWarningsAsErrors. -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <RootNamespace>ParceleCart.Sdk</RootNamespace>
+    <AssemblyName>ParceleCart.Sdk</AssemblyName>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+
+    <!-- Pacote NuGet. A versão daqui é a única fonte: o User-Agent lê do assembly (há teste). -->
+    <PackageId>ParceleCart.Sdk</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>ParceleCart</Authors>
+    <Company>ParceleCart</Company>
+    <Product>ParceleCart SDK</Product>
+    <Description>SDK oficial da API da ParceleCart para .NET (C# e VB.NET): links de pagamento, cobranças (cartão, Pix e Bolepix), pedidos, vendas, recebíveis e simulador de taxas.</Description>
+    <PackageTags>parcelecart;pagamentos;pix;boleto;cartao;link-de-pagamento;sdk</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://docs.parcelecart.com.br</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/parcele-cart/sdk</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <!-- No .NET Framework o HttpClient vem do assembly do sistema (vira frameworkAssembly no pacote). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ParceleCart.Sdk.Tests" />
+  </ItemGroup>
+
+</Project>

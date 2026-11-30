@@ -1,0 +1,5 @@
+# Ferramentas de desenvolvimento (o SDK em si não tem dependências).
+# Versões que ainda suportam o Python 3.9, o mínimo do SDK.
+pytest==8.4.2
+mypy==1.19.1
+build==1.4.4

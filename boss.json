@@ -1,0 +1,9 @@
+{
+  "name": "parcelecart-sdk",
+  "description": "SDK oficial da API ParceleCart para Delphi (Delphi 7 ao 12, sem DLL)",
+  "version": "0.1.0",
+  "homepage": "https://docs.parcelecart.com.br",
+  "mainsrc": "delphi/src/",
+  "projects": [],
+  "dependencies": {}
+}

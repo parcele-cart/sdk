@@ -1,0 +1,59 @@
+name: SDK C#
+
+on:
+  push:
+    branches: [main]
+    paths: ['csharp/**', 'openapi/**', 'fixtures/**', '.github/workflows/csharp.yml']
+  pull_request:
+    paths: ['csharp/**', 'openapi/**', 'fixtures/**', '.github/workflows/csharp.yml']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  linux:
+    name: Linux (build, net10.0, pacote)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: csharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Os modelos commitados precisam bater com openapi/openapi.json.
+      - run: node scripts/generate-models.mjs --check
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build -c Release --no-restore -p:ContinuousIntegrationBuild=true
+      # Testes sem rede (U01–U17). Os cenários E2E ficam fora por padrão.
+      - run: dotnet test -c Release --no-build -f net10.0 --logger "console;verbosity=normal"
+      - run: dotnet pack src/ParceleCart.Sdk -c Release --no-build -o artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: |
+            csharp/artifacts/*.nupkg
+            csharp/artifacts/*.snupkg
+          if-no-files-found: error
+
+  windows:
+    name: Windows (.NET Framework 4.8)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: csharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Prova que o pacote (build net462) funciona no .NET Framework 4.8 dos sistemas legados.
+      - run: dotnet test -c Release -f net48 --logger "console;verbosity=normal"

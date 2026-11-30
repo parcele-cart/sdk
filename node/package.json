@@ -1,0 +1,64 @@
+{
+  "name": "@parcelecart/sdk",
+  "version": "0.1.0",
+  "description": "SDK oficial da API da ParceleCart para Node.js",
+  "license": "MIT",
+  "author": "ParceleCart",
+  "homepage": "https://docs.parcelecart.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/parcele-cart/sdk.git",
+    "directory": "node"
+  },
+  "bugs": "https://github.com/parcele-cart/sdk/issues",
+  "keywords": [
+    "parcelecart",
+    "pagamentos",
+    "pix",
+    "boleto",
+    "cartao",
+    "link-de-pagamento",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "generate:check": "node scripts/generate.mjs --check",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "prepack": "node scripts/build.mjs && node -e \"require('fs').copyFileSync('../LICENSE','LICENSE')\"",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

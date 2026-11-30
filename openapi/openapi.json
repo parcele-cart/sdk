@@ -1,0 +1,3073 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ParceleCart API",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietária - ParceleCart"
+    },
+    "description": "Referência da API REST da ParceleCart para autenticação, links de pagamento, cobranças avulsas (boleto, Bolepix, Pix QR Code e cartão de crédito), pedidos, vendas, recebíveis e simulação de taxas.\n\nComece por [Primeiros passos](/guias/primeiros-passos) e consulte a [Visão geral da API](/api-reference/overview) para o contrato técnico (URLs base, formato de erros, paginação e valores monetários).",
+    "contact": {
+      "name": "Homologação ParceleCart",
+      "email": "homologacao@parcelecart.com.br"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api-sandbox.parcelecart.com.br",
+      "description": "Sandbox (Homologação)"
+    },
+    {
+      "url": "https://api.parcelecart.com.br",
+      "description": "Produção"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Autenticação",
+      "description": "Geração e renovação do token de acesso."
+    },
+    {
+      "name": "Links de pagamento",
+      "description": "Criação, consulta, comprovante e cancelamento de links de pagamento."
+    },
+    {
+      "name": "Cobranças",
+      "description": "Cobranças avulsas: boleto, Bolepix, Pix QR Code e cartão de crédito."
+    },
+    {
+      "name": "Pedidos",
+      "description": "Associação de pedidos a links de pagamento e vendas."
+    },
+    {
+      "name": "Vendas",
+      "description": "Consulta de vendas realizadas."
+    },
+    {
+      "name": "Recebíveis",
+      "description": "Relatórios de valores a receber."
+    },
+    {
+      "name": "Simulador",
+      "description": "Simulação de taxas e condições de pagamento."
+    }
+  ],
+  "paths": {
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "authLogin",
+        "x-mint": {
+          "href": "/api-reference/autenticacao/autenticar-usuario"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure AutenticarUsuario;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"clientId\":\"cli_a1b2c3d4e5f6\",\"clientSecret\":\"sec_9z8y7x6w5v4u\"}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/auth/login', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Autenticar usuário",
+        "description": "Autentica o estabelecimento com `clientId` e `clientSecret` (gerados no Portal de Vendas) e devolve o token de acesso JWT. O token tem validade de 240 minutos; renove-o com `POST /v1/auth/refresh-token`.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthLoginRequest"
+              },
+              "example": {
+                "clientId": "cli_a1b2c3d4e5f6",
+                "clientSecret": "sec_9z8y7x6w5v4u"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autenticação realizada com sucesso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthLoginResponse"
+                },
+                "example": {
+                  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF9lc3RhYmxpc2htZW50IjoiOWNmZjM1YzEiLCJpYXQiOjE3NTU3MDAwMDAsImV4cCI6MTc1NTcxNDQwMH0.a1b2c3"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh-token": {
+      "post": {
+        "operationId": "authRefreshToken",
+        "x-mint": {
+          "href": "/api-reference/autenticacao/renovar-token"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure RenovarToken;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF9lc3RhYmxpc2htZW50IjoiOWNmZjM1YzEifQ.a1b2c3\"}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/auth/refresh-token', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Renovar o token de acesso",
+        "description": "Renova o token de acesso gerado em `POST /v1/auth/login`. Se o token informado ainda estiver válido, o mesmo token é devolvido e nenhum novo token é gerado.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              },
+              "example": {
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF9lc3RhYmxpc2htZW50IjoiOWNmZjM1YzEifQ.a1b2c3"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token válido ou renovado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenResponse"
+                },
+                "example": {
+                  "newToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF9lc3RhYmxpc2htZW50IjoiOWNmZjM1YzEiLCJpYXQiOjE3NTU3MDM2MDAsImV4cCI6MTc1NTcxODAwMH0.d4e5f6",
+                  "message": "Token renovado com sucesso.",
+                  "isValidRequest": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/payment-link": {
+      "post": {
+        "operationId": "createPaymentLink",
+        "x-mint": {
+          "href": "/api-reference/links-de-pagamento/gerar-link"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure CriarLinkPagamento;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.HeaderValue['Authorization'] := 'Bearer <SEU_TOKEN>';\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"valueLiquid\":15050,\"expirationDate\":\"2026-12-31\",\"orders\":[{\"orderIds\":[\"PED-1024\"],\"type\":\"PROTOCOLO\",\"description\":\"Certidão de nascimento\"}],\"availableLinkMethods\":[\"CARD\",\"PIX_QR_CODE\",\"BOLETO\"],\"urlRedirect\":\"https://minhaloja.com.br/pagamento/retorno\",\"notifications\":{\"email\":{\"to\":[\"cliente@example.com\"],\"cc\":[]}},\"additionalInfo\":\"Pagamento referente ao protocolo 12-2026\"}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/payment-link', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Links de pagamento"
+        ],
+        "summary": "Gerar link de pagamento",
+        "description": "Cria um link de pagamento com checkout hospedado pela ParceleCart. Se `availableLinkMethods` for omitido, todos os métodos habilitados para o estabelecimento ficam disponíveis. A emissão de boleto exige valor mínimo de R$ 5,00.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentLinkRequest"
+              },
+              "example": {
+                "valueLiquid": 15050,
+                "expirationDate": "2026-12-31",
+                "orders": [
+                  {
+                    "orderIds": [
+                      "PED-1024"
+                    ],
+                    "type": "PROTOCOLO",
+                    "description": "Certidão de nascimento"
+                  }
+                ],
+                "availableLinkMethods": [
+                  "CARD",
+                  "PIX_QR_CODE",
+                  "BOLETO"
+                ],
+                "urlRedirect": "https://minhaloja.com.br/pagamento/retorno",
+                "notifications": {
+                  "email": {
+                    "to": [
+                      "cliente@example.com"
+                    ],
+                    "cc": []
+                  }
+                },
+                "additionalInfo": "Pagamento referente ao protocolo 12-2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Link de pagamento criado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                },
+                "example": {
+                  "id": "c80115e5-1fcf-4370-a81c-c90530680c35",
+                  "valueLiquid": 150.5,
+                  "expirationDate": "2026-12-31",
+                  "paymentUrl": "https://portal.parcelecart.com.br/link-pagamento/c80115e5-1fcf-4370-a81c-c90530680c35",
+                  "availableLinkMethods": "CARD,PIX_QR_CODE,BOLETO",
+                  "status": "PENDENTE",
+                  "urlRedirect": "https://minhaloja.com.br/pagamento/retorno",
+                  "qrCode": {
+                    "paymentUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/payment-link/list": {
+      "get": {
+        "operationId": "listPaymentLinks",
+        "x-mint": {
+          "href": "/api-reference/links-de-pagamento/listar-links"
+        },
+        "tags": [
+          "Links de pagamento"
+        ],
+        "summary": "Listar links de pagamento",
+        "description": "Retorna, de forma paginada (formato relay), os links de pagamento criados no período informado. A janela de datas (`dateType`, `startDate`, `endDate`, `startTime`, `endTime`) é obrigatória.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderOrientationParam"
+          },
+          {
+            "name": "orderField",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "valueLiquid",
+                "expirationDate",
+                "createdAt"
+              ],
+              "default": "createdAt"
+            },
+            "description": "Campo de ordenação."
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "description": "Registros por página."
+          },
+          {
+            "name": "dateType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateType"
+            },
+            "description": "Qual data usar no filtro do período: vencimento, criação, última atualização ou pagamento."
+          },
+          {
+            "$ref": "#/components/parameters/StartDateParam"
+          },
+          {
+            "$ref": "#/components/parameters/EndDateParam"
+          },
+          {
+            "$ref": "#/components/parameters/StartTimeParam"
+          },
+          {
+            "$ref": "#/components/parameters/EndTimeParam"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtra por número de pedido (`orderIds`)."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PaymentLinkStatus"
+            },
+            "description": "Filtra por status do link."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de links de pagamento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLinkListResponse"
+                },
+                "example": {
+                  "pageInfo": {
+                    "totalPages": 3,
+                    "totalItems": 27,
+                    "itemsPerPage": 10,
+                    "currentPage": 1,
+                    "hasPreviousPage": false,
+                    "hasNextPage": true
+                  },
+                  "edges": [
+                    {
+                      "cursor": "YzgwMTE1ZTUtMWZjZi00MzcwLWE4MWMtYzkwNTMwNjgwYzM1",
+                      "node": {
+                        "id": "095c7633-3fda-43b0-b953-2f4da751f191",
+                        "orders": [
+                          {
+                            "type": "PROTOCOLO",
+                            "description": "Certidão de nascimento",
+                            "orderIds": [
+                              "PED-1024"
+                            ]
+                          }
+                        ],
+                        "valueLiquid": 150.5,
+                        "expirationDate": "2026-12-31",
+                        "paymentDate": null,
+                        "paymentUrl": "https://portal.parcelecart.com.br/link-pagamento/095c7633-3fda-43b0-b953-2f4da751f191",
+                        "availableLinkMethods": "CARD,PIX_QR_CODE,BOLETO",
+                        "status": "PENDENTE",
+                        "pixRedirectUrl": null,
+                        "payments": [
+                          {
+                            "type": "CARD",
+                            "status": "PENDENTE",
+                            "createdAt": "2026-09-01T17:32:29.000Z"
+                          }
+                        ],
+                        "dateTimePtBr": "2026-09-01 14:32:29",
+                        "createdAt": "2026-09-01T17:32:29.000Z",
+                        "updatedAt": "2026-09-01T17:32:29.000Z"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/payment-link/{idLinkPayment}": {
+      "get": {
+        "operationId": "getPaymentLink",
+        "x-mint": {
+          "href": "/api-reference/links-de-pagamento/detalhes-do-link"
+        },
+        "tags": [
+          "Links de pagamento"
+        ],
+        "summary": "Exibir detalhes de um link de pagamento",
+        "description": "Retorna os dados de um link de pagamento específico, incluindo as tentativas de pagamento associadas.",
+        "parameters": [
+          {
+            "name": "idLinkPayment",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identificador do link de pagamento.",
+            "example": "c80115e5-1fcf-4370-a81c-c90530680c35"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes do link de pagamento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLinkDetail"
+                },
+                "example": {
+                  "id": "c80115e5-1fcf-4370-a81c-c90530680c35",
+                  "valueLiquid": 150.5,
+                  "expirationDate": "2026-12-31",
+                  "paymentDate": "2026-09-02T13:10:00.000Z",
+                  "paymentUrl": "https://portal.parcelecart.com.br/link-pagamento/c80115e5-1fcf-4370-a81c-c90530680c35",
+                  "availableLinkMethods": "CARD,PIX_QR_CODE,BOLETO",
+                  "status": "PAGO",
+                  "pixRedirectUrl": null,
+                  "orders": [
+                    {
+                      "orderIds": [
+                        "PED-1024"
+                      ],
+                      "type": "PROTOCOLO",
+                      "description": "Certidão de nascimento"
+                    }
+                  ],
+                  "payments": [
+                    {
+                      "id_sale": "fb8410ef-b4cb-44a2-9b9f-f02786a4d8c1",
+                      "type": "CARD",
+                      "status": "PAGO",
+                      "createdAt": "2026-09-02 13:10:00"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "404": {
+            "description": "Link de pagamento não encontrado."
+          }
+        }
+      }
+    },
+    "/v1/payment-link/receipt-pdf/{idPaymentLink}": {
+      "get": {
+        "operationId": "getPaymentLinkReceiptPdf",
+        "x-mint": {
+          "href": "/api-reference/links-de-pagamento/comprovante-pdf"
+        },
+        "tags": [
+          "Links de pagamento"
+        ],
+        "summary": "Gerar comprovante em PDF",
+        "description": "Gera o comprovante de pagamento de um link já pago. O PDF não é devolvido diretamente: a resposta traz uma `urlPdf` temporária para download e a estrutura `data` com o conteúdo do comprovante para renderização na sua interface.",
+        "parameters": [
+          {
+            "name": "idPaymentLink",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identificador do link de pagamento.",
+            "example": "c80115e5-1fcf-4370-a81c-c90530680c35"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comprovante gerado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptPdf"
+                },
+                "example": {
+                  "urlPdf": "https://storage.googleapis.com/pc-assets/receipts/c80115e5-link-receipt.pdf",
+                  "data": {
+                    "header": {
+                      "imageBase64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
+                      "title": "Pagamento",
+                      "description": "Aprovado em 02/09/2026 - cartão número 4242 **** **** 4242"
+                    },
+                    "body": [
+                      {
+                        "title": "Resumo do pedido",
+                        "content": [
+                          {
+                            "key": "Valor da cobrança:",
+                            "value": "R$ 150,50",
+                            "isLarge": true
+                          },
+                          {
+                            "key": "Protocolo:",
+                            "value": "12-2026",
+                            "isLarge": false
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Detalhes do pedido",
+                        "content": [
+                          {
+                            "key": "Condição de pagamento selecionada:",
+                            "value": "2x de R$ 78,20",
+                            "isLarge": true
+                          },
+                          {
+                            "key": "Valor final:",
+                            "value": "R$ 156,40",
+                            "isLarge": false
+                          },
+                          {
+                            "key": "Valor da taxa:",
+                            "value": "R$ 5,90",
+                            "isLarge": false
+                          },
+                          {
+                            "key": "Código de autorização:",
+                            "value": "123456",
+                            "isLarge": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "404": {
+            "description": "Link de pagamento não encontrado ou ainda não pago."
+          }
+        }
+      }
+    },
+    "/v1/payment-link/cancel/{id}": {
+      "post": {
+        "operationId": "cancelPaymentLink",
+        "x-mint": {
+          "href": "/api-reference/links-de-pagamento/cancelar-cobranca"
+        },
+        "tags": [
+          "Links de pagamento"
+        ],
+        "summary": "Cancelar cobrança",
+        "description": "Cancela um link de pagamento ou uma cobrança avulsa, mudando o status para `CANCELADO` e impedindo o pagamento pelo cliente final. Boletos e Pix QR Code vinculados só são cancelados se estiverem com status `PENDENTE`. Cobranças pagas com cartão não podem ser canceladas por esta rota — contate o suporte.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identificador do link de pagamento.",
+            "example": "c80115e5-1fcf-4370-a81c-c90530680c35"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cobrança cancelada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "message": "Link de pagamento cancelado com sucesso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/payment-link/add-payment-boleto-pix": {
+      "post": {
+        "operationId": "createBoletoPix",
+        "x-mint": {
+          "href": "/api-reference/cobrancas/gerar-boleto-bolepix"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure GerarBoletoPix;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.HeaderValue['Authorization'] := 'Bearer <SEU_TOKEN>';\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"customer\":{\"name\":\"João José da Silva\",\"email\":\"joao.silva@example.com\",\"document\":\"23568162083\",\"ip\":\"200.201.202.203\",\"address\":{\"postalCode\":\"01310904\",\"street\":\"Av. Paulista\",\"number\":\"1000\",\"complement\":\"Conj. 101\",\"neighborhood\":\"Bela Vista\",\"city\":\"São Paulo\",\"state\":\"SP\"}},\"payment\":{\"dueDate\":\"2026-12-29\",\"valueLiquid\":15050,\"orders\":[{\"orderIds\":[\"PED-1024\"],\"type\":\"PROTOCOLO\",\"description\":\"Certidão de nascimento\"}],\"showPixOnPDF\":true,\"showDocument\":true,\"showImagesBase64\":true}}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/payment-link/add-payment-boleto-pix', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Cobranças"
+        ],
+        "summary": "Gerar boleto bancário ou Bolepix",
+        "description": "Gera um boleto registrado, com ou sem Pix QR Code no mesmo documento (Bolepix). A cobrança é sempre vinculada a um link de pagamento. Por causa do prazo de compensação bancária, o boleto é emitido com vencimento até dois dias úteis antes da expiração do link. Os dados do pagador são sensíveis — colete-os em ambiente seguro.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoletoPixRequest"
+              },
+              "example": {
+                "customer": {
+                  "name": "João José da Silva",
+                  "email": "joao.silva@example.com",
+                  "document": "23568162083",
+                  "ip": "200.201.202.203",
+                  "address": {
+                    "postalCode": "01310904",
+                    "street": "Av. Paulista",
+                    "number": "1000",
+                    "complement": "Conj. 101",
+                    "neighborhood": "Bela Vista",
+                    "city": "São Paulo",
+                    "state": "SP"
+                  }
+                },
+                "payment": {
+                  "dueDate": "2026-12-29",
+                  "valueLiquid": 15050,
+                  "orders": [
+                    {
+                      "orderIds": [
+                        "PED-1024"
+                      ],
+                      "type": "PROTOCOLO",
+                      "description": "Certidão de nascimento"
+                    }
+                  ],
+                  "showPixOnPDF": true,
+                  "showDocument": true,
+                  "showImagesBase64": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Boleto/Bolepix gerado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BolepixResult"
+                },
+                "example": {
+                  "paymentLink": {
+                    "idPayment": "86bae72a-1e00-4293-aaff-cdc12a007f99",
+                    "paymentLinkId": "7fb82bb2-261b-40f1-9cfe-1fe35efe9aeb",
+                    "valueLiquid": 150.5,
+                    "expirationDate": "2026-12-31T00:00:00.000Z",
+                    "paymentDate": null,
+                    "paymentUrl": "https://portal.parcelecart.com.br/link-pagamento/7fb82bb2-261b-40f1-9cfe-1fe35efe9aeb/checkout",
+                    "chargeDocument": {
+                      "urlPdf": "https://storage.googleapis.com/pc-assets/86bae72a.pdf",
+                      "urlImage": "https://storage.googleapis.com/pc-assets/86bae72a.png"
+                    },
+                    "imageBase64": {
+                      "boleto": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ...",
+                      "qrCode": {
+                        "pix": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg...",
+                        "paymentLink": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+                      }
+                    },
+                    "orders": [
+                      {
+                        "id": "17978f7f-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+                        "type": "PROTOCOLO",
+                        "description": "Certidão de nascimento",
+                        "orderIds": [
+                          "PED-1024"
+                        ]
+                      }
+                    ],
+                    "dateTimePtBr": "2026-09-01 11:31:58",
+                    "status": "PENDENTE"
+                  },
+                  "payment": {
+                    "debtor": {
+                      "postalCode": "01310904",
+                      "name": "João José da Silva",
+                      "document": "23568162083",
+                      "publicArea": "Av. Paulista",
+                      "number": "1000",
+                      "complement": "Conj. 101",
+                      "neighborhood": "Bela Vista",
+                      "city": "São Paulo",
+                      "state": "SP"
+                    },
+                    "receiver": {
+                      "account": "30054254559",
+                      "document": "46037774000198",
+                      "name": "Parcele Cart",
+                      "postalCode": "12211400",
+                      "publicArea": "Rua das Andorinhas",
+                      "city": "São Paulo",
+                      "state": "SP"
+                    },
+                    "pix": {
+                      "transactionId": "4000033344",
+                      "transactionIdentification": "kk6g232xel65a0daee4dd13kk4000033344",
+                      "status": "PENDING",
+                      "key": "dbb346b7-50ef-49e9-a2c6-23483e7fbd5b",
+                      "emv": "00020101021226980014br.gov.bcb.pix2576qrcode-h.pix.example.com.br/pixqrcode/v2/cobv/1234abcd6304F25C",
+                      "amount": 150.5
+                    },
+                    "boleto": {
+                      "transactionId": "78505",
+                      "status": "PENDING",
+                      "bankEmissor": "itau",
+                      "bankLine": "34191090080139280789529988600002397680000015050",
+                      "bankNumber": "139280",
+                      "bankAgency": "7892",
+                      "bankAccount": "99886",
+                      "barCode": "34193976800000150411090001392807892998860000",
+                      "bankAssignor": "CELCOIN INSTITUICAO DE PAGAMENTO SA",
+                      "amount": 150.5,
+                      "boletoInstructions": [
+                        "1. Não receber após o vencimento"
+                      ]
+                    }
+                  },
+                  "status": "PENDENTE",
+                  "message": "Pagamento registrado mas não capturado",
+                  "errors": []
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/payment/pix-qrcode/generate": {
+      "post": {
+        "operationId": "generatePixQrCode",
+        "x-mint": {
+          "href": "/api-reference/cobrancas/gerar-pix-qr-code"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure GerarPixQrCode;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.HeaderValue['Authorization'] := 'Bearer <SEU_TOKEN>';\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"paymentLink\":{\"expirationDate\":\"2026-12-31\",\"valueLiquid\":15050,\"orders\":[{\"orderIds\":[\"PED-1024\"],\"type\":\"PROTOCOLO\",\"description\":\"Certidão de nascimento\"}]}}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/payment/pix-qrcode/generate', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Cobranças"
+        ],
+        "summary": "Gerar Pix QR Code",
+        "description": "Gera um Pix QR Code dinâmico avulso, sempre vinculado a um link de pagamento. A resposta pode conter `errors` mesmo com HTTP 200 — verifique sempre o campo `status`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixQrCodeRequest"
+              },
+              "example": {
+                "paymentLink": {
+                  "expirationDate": "2026-12-31",
+                  "valueLiquid": 15050,
+                  "orders": [
+                    {
+                      "orderIds": [
+                        "PED-1024"
+                      ],
+                      "type": "PROTOCOLO",
+                      "description": "Certidão de nascimento"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pix QR Code gerado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixQrCodeResult"
+                },
+                "example": {
+                  "status": "PENDENTE",
+                  "message": "Pagamento registrado mas não capturado",
+                  "errors": [],
+                  "idPaymentLink": "b49bdff9-9d17-4a5c-b45a-d8a8832c0804",
+                  "pixQrCode": {
+                    "emv": "00020101021226930014br.gov.bcb.pix2571qrcode-h.pix.example.com.br/pixqrcode/v2/1234abcd63044B7B",
+                    "qrcode": {
+                      "base64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/payment/credit-card/pay": {
+      "post": {
+        "operationId": "payWithCreditCard",
+        "x-mint": {
+          "href": "/api-reference/cobrancas/cobrar-no-cartao"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure CobrarNoCartao;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.HeaderValue['Authorization'] := 'Bearer <SEU_TOKEN>';\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"customer\":{\"email\":\"joao.silva@example.com\",\"name\":\"João José da Silva\",\"document\":\"23568162083\",\"ip\":\"200.201.202.203\"},\"payment\":{\"paymentMethod\":\"CREDIT_CARD\",\"installment\":2},\"cardInfo\":{\"number\":\"4548812049400004\",\"holderName\":\"JOAO J DA SILVA\",\"month\":12,\"year\":2034,\"cvv\":\"123\"},\"paymentLink\":{\"valueBrute\":15050,\"orders\":[{\"orderIds\":[\"PED-1024\"],\"type\":\"PROTOCOLO\",\"description\":\"Certidão de nascimento\"}],\"expirationDate\":\"2026-12-31\"}}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/payment/credit-card/pay', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Cobranças"
+        ],
+        "summary": "Gerar cobrança com cartão de crédito",
+        "description": "Cria uma cobrança de cartão de crédito com os dados informados pelo cliente, incluindo a opção de parcelamento. Capturar dados de cartão exige conformidade com o PCI-DSS — prefira o link de pagamento sempre que possível. Os dados são sensíveis e devem ser coletados em ambiente seguro.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditCardChargeRequest"
+              },
+              "example": {
+                "customer": {
+                  "email": "joao.silva@example.com",
+                  "name": "João José da Silva",
+                  "document": "23568162083",
+                  "ip": "200.201.202.203"
+                },
+                "payment": {
+                  "paymentMethod": "CREDIT_CARD",
+                  "installment": 2
+                },
+                "cardInfo": {
+                  "number": "4548812049400004",
+                  "holderName": "JOAO J DA SILVA",
+                  "month": 12,
+                  "year": 2034,
+                  "cvv": "123"
+                },
+                "paymentLink": {
+                  "valueBrute": 15050,
+                  "orders": [
+                    {
+                      "orderIds": [
+                        "PED-1024"
+                      ],
+                      "type": "PROTOCOLO",
+                      "description": "Certidão de nascimento"
+                    }
+                  ],
+                  "expirationDate": "2026-12-31"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cobrança registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditCardChargeResult"
+                },
+                "example": {
+                  "idPaymentLink": "c80115e5-1fcf-4370-a81c-c90530680c35",
+                  "status": "PENDENTE",
+                  "message": "Pagamento registrado mas não capturado"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/order": {
+      "post": {
+        "operationId": "upsertOrders",
+        "x-mint": {
+          "href": "/api-reference/pedidos/adicionar-atualizar-pedidos"
+        },
+        "tags": [
+          "Pedidos"
+        ],
+        "summary": "Adicionar ou atualizar pedidos",
+        "description": "Associa ou atualiza os pedidos de uma venda ou de um link de pagamento. Se ainda não houver pedidos, os dados são adicionados; se já houver, a lista é substituída.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderUpsertRequest"
+              },
+              "example": {
+                "idTypeAllocated": "c80115e5-1fcf-4370-a81c-c90530680c35",
+                "typeAllocated": "PAYMENTS",
+                "orders": [
+                  {
+                    "orderIds": [
+                      "PED-1024",
+                      "PED-1025"
+                    ],
+                    "type": "PROTOCOLO",
+                    "description": "Certidões"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pedidos adicionados ou atualizados. O corpo da resposta é vazio."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/sale/list": {
+      "get": {
+        "operationId": "listSales",
+        "x-mint": {
+          "href": "/api-reference/vendas/listar-vendas"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.SysUtils;\n\nprocedure ListarVendas;\nvar\n  HTTP: THTTPClient;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.HeaderValue['Authorization'] := 'Bearer <SEU_TOKEN>';\n    Resposta := HTTP.Get('https://api-sandbox.parcelecart.com.br/v1/sale/list?startDate=2026-09-01&endDate=2026-09-30&startTime=00:00:00&endTime=23:59:59');\n    Writeln(Resposta.ContentAsString);\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Listar vendas",
+        "description": "Retorna, de forma paginada (formato relay), as vendas realizadas no período informado. A janela de datas (`startDate`, `endDate`, `startTime`, `endTime`) é obrigatória.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrderOrientationParam"
+          },
+          {
+            "name": "orderField",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "dateOfSale",
+                "dateOfReceivables",
+                "valueLiquid",
+                "valueBrute",
+                "brand",
+                "installment",
+                "typeOfPayment",
+                "typeOfSale",
+                "cardNumber",
+                "cardHolder",
+                "status"
+              ]
+            },
+            "description": "Campo de ordenação."
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/LimitParam"
+          },
+          {
+            "$ref": "#/components/parameters/StartDateParam"
+          },
+          {
+            "$ref": "#/components/parameters/EndDateParam"
+          },
+          {
+            "$ref": "#/components/parameters/StartTimeParam"
+          },
+          {
+            "$ref": "#/components/parameters/EndTimeParam"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SaleStatus"
+            },
+            "description": "Filtra por status da venda."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filtra por número de pedido."
+          },
+          {
+            "name": "typeOfPayment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Crédito à Vista",
+                "Débito",
+                "Crédito Parcelado",
+                "Cancelamento",
+                "PIX"
+              ]
+            },
+            "description": "Tipo de pagamento."
+          },
+          {
+            "name": "typeOfSale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TypeOfSale"
+            },
+            "description": "Canal da venda."
+          },
+          {
+            "name": "installment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "description": "Número de parcelas."
+          },
+          {
+            "name": "minValueLiquid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Valor líquido mínimo, em centavos."
+          },
+          {
+            "name": "maxValueLiquid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Valor líquido máximo, em centavos."
+          },
+          {
+            "name": "minValueBrute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Valor bruto mínimo, em centavos."
+          },
+          {
+            "name": "maxValueBrute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Valor bruto máximo, em centavos."
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Brand"
+            },
+            "description": "Bandeira do cartão."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de vendas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleListResponse"
+                },
+                "example": {
+                  "pageInfo": {
+                    "totalPages": 21,
+                    "totalItems": 62,
+                    "itemsPerPage": 3,
+                    "currentPage": 1,
+                    "hasPreviousPage": false,
+                    "hasNextPage": true
+                  },
+                  "edges": [
+                    {
+                      "cursor": "ZjZlMGIzZjgtMDc4OS0zNDM0LTliZWUtYjA5NDJiYWM4NjQ1",
+                      "node": {
+                        "id": "f6e0b3f8-0789-3434-9bee-b0942bac8645",
+                        "dateOfSale": "2026-09-01T12:39:00.000Z",
+                        "dateOfReceivables": null,
+                        "valueLiquid": 61.2,
+                        "valueBrute": 61.54,
+                        "brand": "VISA ELECTRON",
+                        "installment": 1,
+                        "typeOfPayment": "Débito",
+                        "typeOfSale": "POS",
+                        "cardNumber": "432467******6233",
+                        "cardHolder": "SANTOS/JOSE CARLOS",
+                        "status": "CONFIRMADA",
+                        "orders": [
+                          {
+                            "orderIds": [
+                              "PED-1024"
+                            ],
+                            "type": "RI",
+                            "description": "Registro de imóveis"
+                          }
+                        ],
+                        "createdAt": "2026-09-01 12:39:00"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/sale/{id}": {
+      "get": {
+        "operationId": "getSale",
+        "x-mint": {
+          "href": "/api-reference/vendas/detalhes-da-venda"
+        },
+        "tags": [
+          "Vendas"
+        ],
+        "summary": "Exibir detalhes de uma venda",
+        "description": "Retorna os dados completos de uma venda, incluindo os comprovantes do cliente e do estabelecimento e, quando Pix, o identificador `endToEnd`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identificador da venda.",
+            "example": "d4ad8sc4-a68c-4740-be07-bdd9dc142418"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes da venda.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDetail"
+                },
+                "example": {
+                  "id": "d4ad8sc4-a68c-4740-be07-bdd9dc142418",
+                  "dateOfSale": "2026-09-01T12:39:00.000Z",
+                  "valueLiquid": 61.2,
+                  "valueBrute": 61.54,
+                  "status": "CONFIRMADA",
+                  "typeOfPayment": "Débito",
+                  "installment": 1,
+                  "typeOfSale": "POS",
+                  "fee_tr": "2000",
+                  "cardNumber": "432467******6233",
+                  "cardHolder": "SANTOS/JOSE CARLOS",
+                  "brand": "VISA ELECTRON",
+                  "establishmentName": "Cartório de Registro Civil",
+                  "clientReceipt": "VISA - Via Cliente ... VALOR APROVADO: R$ 61,54 ...",
+                  "merchantReceipt": "VISA - Via Estabelecimento ... TRANSACAO AUTORIZADA MEDIANTE SENHA ...",
+                  "debtorName": "João José da Silva",
+                  "debtorTaxId": "b445eba0ca484cd8ada5d2dd5d076e49",
+                  "debtorBankName": "Banco do Brasil",
+                  "endToEnd": null,
+                  "orders": [
+                    {
+                      "orderIds": [
+                        "PED-1024"
+                      ],
+                      "type": "RI",
+                      "description": "Registro de imóveis"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          },
+          "404": {
+            "description": "Venda não encontrada."
+          }
+        }
+      }
+    },
+    "/v1/receivable/date/{year}/{month}/{day}": {
+      "get": {
+        "operationId": "getDailyReceivables",
+        "x-mint": {
+          "href": "/api-reference/recebiveis/relatorio-do-dia"
+        },
+        "tags": [
+          "Recebíveis"
+        ],
+        "summary": "Relatório de recebíveis do dia",
+        "description": "Retorna os valores a receber de um dia específico, separados por bandeira de cartão (crédito e débito) e o total de Pix.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ano, no formato `AAAA`.",
+            "example": "2026"
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Mês, no formato `MM`.",
+            "example": "09"
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Dia, no formato `DD`.",
+            "example": "02"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recebíveis do dia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableDaily"
+                },
+                "example": {
+                  "cardReceivables": [
+                    {
+                      "creditValue": "R$ 10.011,34",
+                      "debitValue": "R$ 0,00",
+                      "brand": "MASTERCARD"
+                    },
+                    {
+                      "creditValue": "R$ 1.010,01",
+                      "debitValue": "R$ 0,00",
+                      "brand": "VISA"
+                    },
+                    {
+                      "creditValue": "R$ 0,00",
+                      "debitValue": "R$ 136,48",
+                      "brand": "ELO DEBITO"
+                    }
+                  ],
+                  "pixReceivables": "R$ 240,00"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/receivable/{year}/{month}": {
+      "get": {
+        "operationId": "getMonthlyReceivables",
+        "x-mint": {
+          "href": "/api-reference/recebiveis/relatorio-do-mes"
+        },
+        "tags": [
+          "Recebíveis"
+        ],
+        "summary": "Relatório de recebíveis do mês",
+        "description": "Retorna os valores a receber de um mês específico, um item por dia.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Ano, no formato `AAAA`.",
+            "example": "2026"
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Mês, no formato `MM`.",
+            "example": "09"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recebíveis do mês.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableMonthly"
+                },
+                "example": [
+                  {
+                    "day": "Tue 9 01 2026",
+                    "value": "R$ 204,75"
+                  },
+                  {
+                    "day": "Wed 9 02 2026",
+                    "value": "R$ 136,50"
+                  },
+                  {
+                    "day": "Thu 9 03 2026",
+                    "value": "R$ 4.653,93"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    },
+    "/v1/simulator/consult-payment-fees": {
+      "post": {
+        "operationId": "simulatePaymentFees",
+        "x-mint": {
+          "href": "/api-reference/simulador/simular-taxas"
+        },
+        "x-codeSamples": [
+          {
+            "lang": "pascal",
+            "label": "Delphi / Object Pascal",
+            "source": "uses\n  System.Net.HttpClient, System.Classes, System.SysUtils;\n\nprocedure SimularTaxas;\nvar\n  HTTP: THTTPClient;\n  Corpo: TStringStream;\n  Resposta: IHTTPResponse;\nbegin\n  HTTP := THTTPClient.Create;\n  try\n    HTTP.HeaderValue['Authorization'] := 'Bearer <SEU_TOKEN>';\n    HTTP.ContentType := 'application/json';\n    Corpo := TStringStream.Create('{\"value\":10904,\"typeOut\":\"PRICE\"}', TEncoding.UTF8);\n    try\n      Resposta := HTTP.Post('https://api-sandbox.parcelecart.com.br/v1/simulator/consult-payment-fees', Corpo);\n      Writeln(Resposta.ContentAsString);\n    finally\n      Corpo.Free;\n    end;\n  finally\n    HTTP.Free;\n  end;\nend;"
+          }
+        ],
+        "tags": [
+          "Simulador"
+        ],
+        "summary": "Simular taxas de pagamento",
+        "description": "Calcula, para o valor informado, as condições de pagamento com taxas e Custo Efetivo Total (CET) por modalidade: cartão de crédito (parcela a parcela), débito e Pix.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeSimulationRequest"
+              },
+              "example": {
+                "value": 10904,
+                "typeOut": "PRICE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Simulação calculada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeSimulationResult"
+                },
+                "example": {
+                  "CREDIT_CARD": [
+                    {
+                      "installment_amount": 112.23,
+                      "original_amount": 109.04,
+                      "installment": 1,
+                      "total_amount": 112.23,
+                      "total_effective_cost": 2.93
+                    },
+                    {
+                      "installment_amount": 57.85,
+                      "original_amount": 109.04,
+                      "installment": 2,
+                      "total_amount": 115.7,
+                      "total_effective_cost": 3.05
+                    },
+                    {
+                      "installment_amount": 38.96,
+                      "original_amount": 109.04,
+                      "installment": 3,
+                      "total_amount": 116.88,
+                      "total_effective_cost": 2.4
+                    }
+                  ],
+                  "PIX": {
+                    "installment_amount": 109.04,
+                    "original_amount": 109.04,
+                    "installment": 1,
+                    "total_amount": 109.04,
+                    "total_effective_cost": 0
+                  },
+                  "DEBIT": {
+                    "installment_amount": 109.64,
+                    "original_amount": 109.04,
+                    "installment": 1,
+                    "total_amount": 109.64,
+                    "total_effective_cost": 0.6
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized401"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token JWT obtido em `POST /v1/auth/login`, enviado no cabeçalho `Authorization: Bearer <token>`. Validade de 240 minutos; renove com `POST /v1/auth/refresh-token`."
+      }
+    },
+    "parameters": {
+      "PageParam": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "default": 1
+        },
+        "description": "Número da página."
+      },
+      "LimitParam": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "default": 20
+        },
+        "description": "Registros por página."
+      },
+      "OrderOrientationParam": {
+        "name": "orderOrientation",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/OrderOrientation"
+        },
+        "description": "Orientação da ordenação."
+      },
+      "StartDateParam": {
+        "name": "startDate",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date"
+        },
+        "description": "Data inicial do período, no formato `AAAA-MM-DD`.",
+        "example": "2026-09-01"
+      },
+      "EndDateParam": {
+        "name": "endDate",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "date"
+        },
+        "description": "Data final do período, no formato `AAAA-MM-DD`.",
+        "example": "2026-09-30"
+      },
+      "StartTimeParam": {
+        "name": "startTime",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Hora inicial do período, no formato `HH:mm:ss`.",
+        "example": "00:00:00"
+      },
+      "EndTimeParam": {
+        "name": "endTime",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Hora final do período, no formato `HH:mm:ss`.",
+        "example": "23:59:59"
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Requisição inválida. O corpo segue o envelope de erro padrão da API.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "message": [
+                "Falha ao tentar solicitar pagamento"
+              ],
+              "statusCode": 400,
+              "path": "/credit-card/pay"
+            }
+          }
+        }
+      },
+      "Unauthorized401": {
+        "description": "Token ausente, inválido ou expirado.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "message": [
+                "Token inválido ou expirado"
+              ],
+              "statusCode": 401,
+              "path": "/v1/payment-link"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "description": "Envelope de erro padrão da API ParceleCart.",
+        "properties": {
+          "message": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lista de mensagens que descrevem o erro."
+          },
+          "statusCode": {
+            "type": "integer",
+            "example": 400,
+            "description": "Código HTTP do erro."
+          },
+          "path": {
+            "type": "string",
+            "description": "Rota interna que gerou o erro."
+          }
+        }
+      },
+      "MessageResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Mensagem amigável de retorno."
+          }
+        }
+      },
+      "PageInfo": {
+        "type": "object",
+        "description": "Metadados de paginação (formato relay).",
+        "properties": {
+          "totalPages": {
+            "type": "integer"
+          },
+          "totalItems": {
+            "type": "integer"
+          },
+          "itemsPerPage": {
+            "type": "integer"
+          },
+          "currentPage": {
+            "type": "integer"
+          },
+          "hasPreviousPage": {
+            "type": "boolean"
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrderOrientation": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "default": "ASC",
+        "description": "Orientação da ordenação."
+      },
+      "DateType": {
+        "type": "string",
+        "enum": [
+          "DUE_DATE",
+          "CREATION",
+          "UPDATE",
+          "PAYMENT_DATE"
+        ],
+        "default": "DUE_DATE",
+        "description": "Data de referência do filtro: `DUE_DATE` (vencimento), `CREATION` (criação), `UPDATE` (última atualização), `PAYMENT_DATE` (pagamento)."
+      },
+      "LinkMethod": {
+        "type": "string",
+        "enum": [
+          "CARD",
+          "PIX_QR_CODE",
+          "BOLETO"
+        ],
+        "description": "Método de pagamento disponível no checkout."
+      },
+      "PaymentLinkStatus": {
+        "type": "string",
+        "enum": [
+          "PENDENTE",
+          "PROCESSANDO",
+          "PAGO",
+          "EXPIRADO",
+          "CANCELADO",
+          "ESTORNADA"
+        ],
+        "description": "Status do link de pagamento."
+      },
+      "SaleStatus": {
+        "type": "string",
+        "enum": [
+          "PENDENTE",
+          "CONFIRMADA",
+          "DESFEITA",
+          "NEGADA",
+          "ESTORNADA"
+        ],
+        "description": "Status da venda."
+      },
+      "PaymentInstrument": {
+        "type": "string",
+        "enum": [
+          "CARD",
+          "PIX",
+          "BOLETO"
+        ],
+        "description": "Instrumento usado na tentativa de pagamento."
+      },
+      "TypeOfSale": {
+        "type": "string",
+        "enum": [
+          "POS",
+          "LINK"
+        ],
+        "description": "Canal da venda: `POS` (maquininha) ou `LINK` (link de pagamento)."
+      },
+      "Brand": {
+        "type": "string",
+        "enum": [
+          "VISA",
+          "MASTERCARD",
+          "MAESTRO",
+          "ELO CREDITO",
+          "VISA ELECTRON",
+          "ELO DÉBITO",
+          "AMEX",
+          "HIPERCARD"
+        ],
+        "description": "Bandeira do cartão."
+      },
+      "TypeOut": {
+        "type": "string",
+        "enum": [
+          "PRICE",
+          "CENTS"
+        ],
+        "description": "Formato dos valores na resposta: `PRICE` (reais) ou `CENTS` (centavos)."
+      },
+      "TypeAllocated": {
+        "type": "string",
+        "enum": [
+          "PAYMENTS",
+          "SALES"
+        ],
+        "description": "Alvo da associação de pedidos: `PAYMENTS` (link de pagamento) ou `SALES` (venda)."
+      },
+      "OrderInput": {
+        "type": "object",
+        "description": "Pedido associado a uma cobrança ou venda.",
+        "required": [
+          "orderIds"
+        ],
+        "properties": {
+          "orderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "description": "Códigos de identificação do pedido."
+          },
+          "type": {
+            "type": "string",
+            "description": "Tipo do pedido (livre)."
+          },
+          "description": {
+            "type": "string",
+            "description": "Descrição do pedido."
+          }
+        }
+      },
+      "Order": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OrderInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Identificador interno do pedido."
+              }
+            }
+          }
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "description": "Endereço do pagador. Se enviado, todos os campos são obrigatórios.",
+        "properties": {
+          "postalCode": {
+            "type": "string",
+            "description": "CEP (apenas números)."
+          },
+          "street": {
+            "type": "string",
+            "description": "Logradouro."
+          },
+          "number": {
+            "type": "string",
+            "description": "Número."
+          },
+          "complement": {
+            "type": "string",
+            "description": "Complemento."
+          },
+          "neighborhood": {
+            "type": "string",
+            "description": "Bairro."
+          },
+          "city": {
+            "type": "string",
+            "description": "Cidade."
+          },
+          "state": {
+            "type": "string",
+            "description": "UF."
+          }
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "description": "Dados do pagador.",
+        "required": [
+          "name",
+          "email",
+          "document"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome completo do pagador."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "E-mail do pagador."
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF ou CNPJ do pagador (apenas números)."
+          },
+          "ip": {
+            "type": "string",
+            "description": "IP de origem da requisição."
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          }
+        }
+      },
+      "CardInfo": {
+        "type": "object",
+        "description": "Dados do cartão de crédito.",
+        "required": [
+          "number",
+          "holderName",
+          "month",
+          "year",
+          "cvv"
+        ],
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "Número do cartão (apenas números)."
+          },
+          "holderName": {
+            "type": "string",
+            "description": "Nome impresso no cartão."
+          },
+          "month": {
+            "type": "integer",
+            "description": "Mês de validade (MM)."
+          },
+          "year": {
+            "type": "integer",
+            "description": "Ano de validade (AAAA)."
+          },
+          "cvv": {
+            "type": "string",
+            "description": "Código de segurança."
+          }
+        }
+      },
+      "EmailNotification": {
+        "type": "object",
+        "description": "Notificação por e-mail do link de pagamento.",
+        "properties": {
+          "email": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "description": "Destinatários."
+              },
+              "cc": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "description": "Cópias."
+              }
+            }
+          }
+        }
+      },
+      "QrCode": {
+        "type": "object",
+        "properties": {
+          "paymentUrl": {
+            "type": "string",
+            "description": "Imagem do QR Code em base64 apontando para a URL do checkout."
+          }
+        }
+      },
+      "AuthLoginRequest": {
+        "type": "object",
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "description": "ID de identificação do estabelecimento, gerado no Portal de Vendas."
+          },
+          "clientSecret": {
+            "type": "string",
+            "description": "Chave secreta de identificação do estabelecimento, gerada no Portal de Vendas."
+          }
+        }
+      },
+      "AuthLoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token de acesso JWT. Validade de 240 minutos."
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token de acesso atual."
+          }
+        }
+      },
+      "RefreshTokenResponse": {
+        "type": "object",
+        "properties": {
+          "newToken": {
+            "type": "string",
+            "description": "Token de acesso (novo, ou o mesmo se ainda estiver válido)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensagem amigável de retorno."
+          },
+          "isValidRequest": {
+            "type": "boolean",
+            "description": "Indica se a requisição foi válida."
+          }
+        }
+      },
+      "PaymentLinkRequest": {
+        "type": "object",
+        "required": [
+          "valueLiquid",
+          "expirationDate",
+          "orders"
+        ],
+        "properties": {
+          "valueLiquid": {
+            "type": "number",
+            "description": "Valor líquido da cobrança, em centavos."
+          },
+          "expirationDate": {
+            "type": "string",
+            "description": "Data de expiração do link, no formato `AAAA-MM-DD`."
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInput"
+            },
+            "description": "Pedidos associados à cobrança."
+          },
+          "availableLinkMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkMethod"
+            },
+            "description": "Métodos de pagamento liberados no checkout. Se omitido, todos os métodos habilitados para o estabelecimento ficam disponíveis."
+          },
+          "urlRedirect": {
+            "type": "string",
+            "description": "URL para redirecionamento do cliente após o pagamento."
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/EmailNotification"
+          },
+          "additionalInfo": {
+            "type": "string",
+            "description": "Informação extra enviada na notificação ao cliente."
+          }
+        }
+      },
+      "PaymentLink": {
+        "type": "object",
+        "description": "Link de pagamento criado.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador do link de pagamento."
+          },
+          "valueLiquid": {
+            "type": "number",
+            "description": "Valor líquido da cobrança, em reais."
+          },
+          "expirationDate": {
+            "type": "string",
+            "description": "Data de expiração do link (`AAAA-MM-DD`)."
+          },
+          "paymentUrl": {
+            "type": "string",
+            "description": "URL pública do checkout."
+          },
+          "availableLinkMethods": {
+            "type": "string",
+            "description": "Métodos liberados, separados por vírgula (ex.: `CARD,PIX_QR_CODE,BOLETO`)."
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentLinkStatus"
+          },
+          "urlRedirect": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL de redirecionamento pós-pagamento."
+          },
+          "qrCode": {
+            "$ref": "#/components/schemas/QrCode"
+          }
+        }
+      },
+      "PaymentLinkPaymentAttempt": {
+        "type": "object",
+        "properties": {
+          "id_sale": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Identificador da venda gerada, quando o status é `PAGO`."
+          },
+          "type": {
+            "$ref": "#/components/schemas/PaymentInstrument"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status da tentativa de pagamento."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Data e hora da tentativa."
+          }
+        }
+      },
+      "PaymentLinkDetail": {
+        "type": "object",
+        "description": "Detalhes de um link de pagamento.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "valueLiquid": {
+            "type": "number",
+            "description": "Valor líquido, em reais."
+          },
+          "expirationDate": {
+            "type": "string"
+          },
+          "paymentDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Data do pagamento, quando pago."
+          },
+          "paymentUrl": {
+            "type": "string"
+          },
+          "availableLinkMethods": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentLinkStatus"
+          },
+          "pixRedirectUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInput"
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentLinkPaymentAttempt"
+            }
+          }
+        }
+      },
+      "PaymentLinkListNode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInput"
+            }
+          },
+          "valueLiquid": {
+            "type": "number",
+            "description": "Valor líquido, em reais."
+          },
+          "expirationDate": {
+            "type": "string"
+          },
+          "paymentDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paymentUrl": {
+            "type": "string"
+          },
+          "availableLinkMethods": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentLinkStatus"
+          },
+          "pixRedirectUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "`CARD` ou `PIX`."
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "dateTimePtBr": {
+            "type": "string",
+            "description": "Data e hora no fuso de São Paulo (`AAAA-MM-DD HH:mm:ss`)."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentLinkListResponse": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "string"
+                },
+                "node": {
+                  "$ref": "#/components/schemas/PaymentLinkListNode"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ReceiptPdfContentItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Rótulo do campo."
+          },
+          "value": {
+            "type": "string",
+            "description": "Valor do campo."
+          },
+          "isLarge": {
+            "type": "boolean",
+            "description": "Indica se o campo deve receber destaque visual."
+          }
+        }
+      },
+      "ReceiptPdf": {
+        "type": "object",
+        "properties": {
+          "urlPdf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL temporária para download do PDF do comprovante."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "header": {
+                "type": "object",
+                "properties": {
+                  "imageBase64": {
+                    "type": "string",
+                    "description": "Logo do estabelecimento em base64."
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "body": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReceiptPdfContentItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "BoletoPixRequest": {
+        "type": "object",
+        "required": [
+          "customer",
+          "payment"
+        ],
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/Customer"
+          },
+          "payment": {
+            "type": "object",
+            "required": [
+              "dueDate",
+              "valueLiquid",
+              "showPixOnPDF",
+              "showDocument",
+              "showImagesBase64"
+            ],
+            "properties": {
+              "dueDate": {
+                "type": "string",
+                "description": "Data de vencimento do boleto (`AAAA-MM-DD`). É ajustada para até dois dias úteis antes da expiração do link."
+              },
+              "valueLiquid": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Valor líquido da cobrança, em centavos. Mínimo de R$ 5,00 para boleto."
+              },
+              "orders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrderInput"
+                }
+              },
+              "showPixOnPDF": {
+                "type": "boolean",
+                "default": true,
+                "description": "Renderiza o Pix QR Code no PDF do boleto (Bolepix)."
+              },
+              "showDocument": {
+                "type": "boolean",
+                "default": true,
+                "description": "Gera o PDF do boleto em URL dinâmica."
+              },
+              "showImagesBase64": {
+                "type": "boolean",
+                "default": true,
+                "description": "Retorna as imagens (boleto, QR Code Pix e QR Code do link) em base64."
+              }
+            }
+          }
+        }
+      },
+      "BolepixResult": {
+        "type": "object",
+        "properties": {
+          "paymentLink": {
+            "type": "object",
+            "properties": {
+              "idPayment": {
+                "type": "string"
+              },
+              "paymentLinkId": {
+                "type": "string"
+              },
+              "valueLiquid": {
+                "type": "number",
+                "description": "Valor líquido, em reais."
+              },
+              "expirationDate": {
+                "type": "string"
+              },
+              "paymentDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paymentUrl": {
+                "type": "string"
+              },
+              "chargeDocument": {
+                "type": "object",
+                "properties": {
+                  "urlPdf": {
+                    "type": "string"
+                  },
+                  "urlImage": {
+                    "type": "string"
+                  }
+                }
+              },
+              "imageBase64": {
+                "type": "object",
+                "properties": {
+                  "boleto": {
+                    "type": "string",
+                    "description": "Imagem do boleto em base64."
+                  },
+                  "qrCode": {
+                    "type": "object",
+                    "properties": {
+                      "pix": {
+                        "type": "string",
+                        "description": "QR Code Pix em base64."
+                      },
+                      "paymentLink": {
+                        "type": "string",
+                        "description": "QR Code do link de pagamento em base64."
+                      }
+                    }
+                  }
+                }
+              },
+              "orders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              },
+              "dateTimePtBr": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          },
+          "payment": {
+            "type": "object",
+            "properties": {
+              "debtor": {
+                "type": "object",
+                "properties": {
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "document": {
+                    "type": "string"
+                  },
+                  "publicArea": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "string"
+                  },
+                  "complement": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "neighborhood": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                }
+              },
+              "receiver": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string"
+                  },
+                  "document": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "postalCode": {
+                    "type": "string"
+                  },
+                  "publicArea": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                }
+              },
+              "pix": {
+                "type": "object",
+                "properties": {
+                  "transactionId": {
+                    "type": "string"
+                  },
+                  "transactionIdentification": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "emv": {
+                    "type": "string",
+                    "description": "Código Pix copia e cola."
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                }
+              },
+              "boleto": {
+                "type": "object",
+                "properties": {
+                  "transactionId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "bankEmissor": {
+                    "type": "string"
+                  },
+                  "bankLine": {
+                    "type": "string",
+                    "description": "Linha digitável."
+                  },
+                  "bankNumber": {
+                    "type": "string"
+                  },
+                  "bankAgency": {
+                    "type": "string"
+                  },
+                  "bankAccount": {
+                    "type": "string"
+                  },
+                  "barCode": {
+                    "type": "string",
+                    "description": "Código de barras."
+                  },
+                  "bankAssignor": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "boletoInstructions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PixQrCodeRequest": {
+        "type": "object",
+        "required": [
+          "paymentLink"
+        ],
+        "properties": {
+          "paymentLink": {
+            "type": "object",
+            "required": [
+              "expirationDate",
+              "valueLiquid"
+            ],
+            "properties": {
+              "expirationDate": {
+                "type": "string",
+                "description": "Data de expiração (`AAAA-MM-DD`)."
+              },
+              "valueLiquid": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Valor líquido da cobrança, em centavos."
+              },
+              "orders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrderInput"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PixQrCodeResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "idPaymentLink": {
+            "type": "string"
+          },
+          "pixQrCode": {
+            "type": "object",
+            "properties": {
+              "emv": {
+                "type": "string",
+                "description": "Código Pix copia e cola."
+              },
+              "qrcode": {
+                "type": "object",
+                "properties": {
+                  "base64": {
+                    "type": "string",
+                    "description": "Imagem do QR Code em base64."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreditCardChargeRequest": {
+        "type": "object",
+        "required": [
+          "customer",
+          "payment",
+          "cardInfo",
+          "paymentLink"
+        ],
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/Customer"
+          },
+          "payment": {
+            "type": "object",
+            "required": [
+              "paymentMethod",
+              "installment"
+            ],
+            "properties": {
+              "paymentMethod": {
+                "type": "string",
+                "enum": [
+                  "CREDIT_CARD"
+                ],
+                "default": "CREDIT_CARD"
+              },
+              "installment": {
+                "type": "integer",
+                "format": "int32",
+                "default": 18,
+                "description": "Número de parcelas."
+              }
+            }
+          },
+          "cardInfo": {
+            "$ref": "#/components/schemas/CardInfo"
+          },
+          "paymentLink": {
+            "type": "object",
+            "required": [
+              "valueBrute",
+              "orders",
+              "expirationDate"
+            ],
+            "properties": {
+              "valueBrute": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Valor bruto da cobrança, em centavos."
+              },
+              "orders": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrderInput"
+                }
+              },
+              "expirationDate": {
+                "type": "string",
+                "description": "Data de expiração (`AAAA-MM-DD`)."
+              }
+            }
+          }
+        }
+      },
+      "CreditCardChargeResult": {
+        "type": "object",
+        "properties": {
+          "idPaymentLink": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDENTE",
+              "PROCESSANDO",
+              "PAGO",
+              "CANCELADO",
+              "ESTORNADO"
+            ],
+            "description": "Status da cobrança."
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensagem amigável de status."
+          }
+        }
+      },
+      "OrderUpsertRequest": {
+        "type": "object",
+        "required": [
+          "idTypeAllocated",
+          "typeAllocated"
+        ],
+        "properties": {
+          "idTypeAllocated": {
+            "type": "string",
+            "description": "Identificador da venda ou do link de pagamento."
+          },
+          "typeAllocated": {
+            "$ref": "#/components/schemas/TypeAllocated"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInput"
+            }
+          }
+        }
+      },
+      "SaleListNode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dateOfSale": {
+            "type": "string"
+          },
+          "dateOfReceivables": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valueLiquid": {
+            "type": "number",
+            "description": "Valor líquido, em reais."
+          },
+          "valueBrute": {
+            "type": "number",
+            "description": "Valor bruto, em reais."
+          },
+          "brand": {
+            "type": "string"
+          },
+          "installment": {
+            "type": "integer"
+          },
+          "typeOfPayment": {
+            "type": "string"
+          },
+          "typeOfSale": {
+            "$ref": "#/components/schemas/TypeOfSale"
+          },
+          "cardNumber": {
+            "type": "string",
+            "description": "Número do cartão mascarado."
+          },
+          "cardHolder": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SaleStatus"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInput"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "SaleListResponse": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "string"
+                },
+                "node": {
+                  "$ref": "#/components/schemas/SaleListNode"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SaleDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dateOfSale": {
+            "type": "string"
+          },
+          "valueLiquid": {
+            "type": "number",
+            "description": "Valor líquido, em reais."
+          },
+          "valueBrute": {
+            "type": "number",
+            "description": "Valor bruto, em reais."
+          },
+          "status": {
+            "$ref": "#/components/schemas/SaleStatus"
+          },
+          "typeOfPayment": {
+            "type": "string"
+          },
+          "installment": {
+            "type": "integer"
+          },
+          "typeOfSale": {
+            "$ref": "#/components/schemas/TypeOfSale"
+          },
+          "fee_tr": {
+            "type": "string",
+            "description": "Taxa da transação."
+          },
+          "cardNumber": {
+            "type": "string",
+            "description": "Número do cartão mascarado."
+          },
+          "cardHolder": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "establishmentName": {
+            "type": "string"
+          },
+          "clientReceipt": {
+            "type": "string",
+            "description": "Comprovante da via do cliente."
+          },
+          "merchantReceipt": {
+            "type": "string",
+            "description": "Comprovante da via do estabelecimento."
+          },
+          "debtorName": {
+            "type": "string"
+          },
+          "debtorTaxId": {
+            "type": "string"
+          },
+          "debtorBankName": {
+            "type": "string"
+          },
+          "endToEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Identificador end-to-end da transação Pix."
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderInput"
+            }
+          }
+        }
+      },
+      "ReceivableDaily": {
+        "type": "object",
+        "properties": {
+          "cardReceivables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "creditValue": {
+                  "type": "string",
+                  "description": "Valor de crédito a receber, formatado em reais."
+                },
+                "debitValue": {
+                  "type": "string",
+                  "description": "Valor de débito a receber, formatado em reais."
+                },
+                "brand": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "pixReceivables": {
+            "type": "string",
+            "description": "Total de Pix a receber, formatado em reais."
+          }
+        }
+      },
+      "ReceivableMonthly": {
+        "type": "array",
+        "description": "Um item por dia do mês.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "day": {
+              "type": "string",
+              "description": "Data do dia."
+            },
+            "value": {
+              "type": "string",
+              "description": "Valor a receber no dia, formatado em reais."
+            }
+          }
+        }
+      },
+      "FeeSimulationRequest": {
+        "type": "object",
+        "required": [
+          "typeOut"
+        ],
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Valor a simular, em centavos."
+          },
+          "typeOut": {
+            "$ref": "#/components/schemas/TypeOut"
+          }
+        }
+      },
+      "FeeSimulationCondition": {
+        "type": "object",
+        "properties": {
+          "installment_amount": {
+            "type": "number",
+            "description": "Valor de cada parcela."
+          },
+          "original_amount": {
+            "type": "number",
+            "description": "Valor original informado."
+          },
+          "installment": {
+            "type": "integer",
+            "description": "Número de parcelas da condição."
+          },
+          "total_amount": {
+            "type": "number",
+            "description": "Valor total da transação com taxas."
+          },
+          "total_effective_cost": {
+            "type": "number",
+            "description": "Custo Efetivo Total (CET) da condição."
+          }
+        }
+      },
+      "FeeSimulationResult": {
+        "type": "object",
+        "properties": {
+          "CREDIT_CARD": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeSimulationCondition"
+            },
+            "description": "Condições de crédito, de 1 até o máximo de parcelas permitido."
+          },
+          "DEBIT": {
+            "$ref": "#/components/schemas/FeeSimulationCondition"
+          },
+          "PIX": {
+            "$ref": "#/components/schemas/FeeSimulationCondition"
+          }
+        }
+      }
+    }
+  }
+}

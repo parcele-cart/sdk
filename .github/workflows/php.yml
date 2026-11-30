@@ -1,0 +1,44 @@
+name: SDK PHP
+
+on:
+  push:
+    branches: [main]
+    paths: ['php/**', 'openapi/**', 'fixtures/**', '.github/workflows/php.yml']
+  pull_request:
+    paths: ['php/**', 'openapi/**', 'fixtures/**', '.github/workflows/php.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+    defaults:
+      run:
+        working-directory: php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      # Sem composer.lock (é biblioteca): cada versão do PHP resolve as próprias ferramentas.
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      # php -l em todos os arquivos (no 7.4 é a checagem de sintaxe de verdade).
+      - run: php scripts/lint.php
+      # Os modelos commitados precisam bater com openapi/openapi.json.
+      - run: php scripts/generate-models.php --check
+      # Testes sem rede (U01–U18).
+      - run: vendor/bin/phpunit
+      # Nível máximo, como PHP 7.4; inclui o teste de tipos (tests/types-check.php).
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      # Sem credenciais, os cenários contra a API (E01–E18) aparecem como pulados.
+      - run: vendor/bin/phpunit --group e2e

@@ -1,0 +1,11 @@
+# Dependências de desenvolvimento (instaladas pelo Composer)
+/vendor/
+
+# Biblioteca: o composer.lock não é versionado. Quem instala o SDK resolve as
+# próprias versões, e a CI resolve as ferramentas para cada versão do PHP.
+/composer.lock
+
+# Caches do PHPUnit e do PHPStan
+/.phpunit.result.cache
+/.phpunit.cache/
+/.phpstan-cache/

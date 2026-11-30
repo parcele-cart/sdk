@@ -1,0 +1,23 @@
+{
+  "pageInfo": {
+    "totalPages": 1,
+    "totalItems": 1,
+    "itemsPerPage": 20,
+    "currentPage": 1,
+    "hasPreviousPage": false,
+    "hasNextPage": false
+  },
+  "edges": [
+    {
+      "cursor": "MQ==",
+      "node": {
+        "id": "8f1c2a4e-0000-4000-8000-000000000001",
+        "valueLiquid": 150.75,
+        "expirationDate": "2026-12-31",
+        "paymentUrl": "https://checkout-sandbox.parcelecart.com.br/link/8f1c2a4e",
+        "availableLinkMethods": "CARD,PIX_QR_CODE,BOLETO",
+        "status": "PENDENTE"
+      }
+    }
+  ]
+}

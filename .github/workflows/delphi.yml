@@ -1,0 +1,33 @@
+name: SDK Delphi
+
+# Não há compilador Delphi no CI gratuito: aqui só conferimos que os modelos
+# gerados (delphi/src/ParceleCart.Models.pas) batem com openapi/openapi.json.
+# Compilar e rodar os testes: delphi/VALIDAR.md (Windows com Delphi).
+
+on:
+  push:
+    branches: [main]
+    paths: ['delphi/**', 'openapi/**', 'boss.json', '.github/workflows/delphi.yml']
+  pull_request:
+    paths: ['delphi/**', 'openapi/**', 'boss.json', '.github/workflows/delphi.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  models:
+    name: Modelos em dia
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node delphi/scripts/generate-models.mjs --check
+      # Fontes Delphi precisam ser ASCII puro (o Delphi 7 não lê UTF-8).
+      - name: Fontes Delphi em ASCII
+        run: |
+          if LC_ALL=C grep -n -P '[^\x00-\x7F]' delphi/src/*.pas delphi/tests/*.pas delphi/tests/*.dpr delphi/samples/*.dpr; then
+            echo "Há caractere fora do ASCII nas fontes Delphi acima. Use #nnn nos textos e tire o acento dos comentários."
+            exit 1
+          fi

@@ -1,0 +1,7 @@
+{
+  "message": [
+    "Link de pagamento não encontrado"
+  ],
+  "statusCode": 404,
+  "path": "/v1/payment-link/inexistente"
+}

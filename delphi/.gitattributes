@@ -1,0 +1,6 @@
+# Fontes Delphi com fim de linha do Windows (o IDE e o depurador do Delphi 7
+# se dão melhor com CRLF). O gerador também escreve CRLF.
+*.pas   text eol=crlf
+*.dpr   text eol=crlf
+*.dproj text eol=crlf
+*.inc   text eol=crlf

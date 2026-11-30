@@ -1,0 +1,7 @@
+# O pacote do Composer (dist) leva só o que roda na aplicação.
+/tests              export-ignore
+/scripts            export-ignore
+/phpunit.xml.dist   export-ignore
+/phpstan.neon.dist  export-ignore
+/.gitattributes     export-ignore
+/.gitignore         export-ignore

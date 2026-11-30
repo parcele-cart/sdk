@@ -1,0 +1,3 @@
+# O sdist leva só o pacote: os testes dependem de ../fixtures e ../openapi,
+# que ficam fora desta pasta.
+prune tests

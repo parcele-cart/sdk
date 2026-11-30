@@ -1,0 +1,38 @@
+name: SDK Python
+
+on:
+  push:
+    branches: [main]
+    paths: ['python/**', 'openapi/**', 'fixtures/**', '.github/workflows/python.yml']
+  pull_request:
+    paths: ['python/**', 'openapi/**', 'fixtures/**', '.github/workflows/python.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13']
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: python/requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      # Os tipos commitados precisam bater com openapi/openapi.json.
+      - run: python scripts/generate_types.py --check
+      # Tipos do código e o teste de tipos (U18), com a configuração do pyproject.toml.
+      - run: python -m mypy
+      # Testes sem rede (U01–U18); os cenários contra a API (-m e2e) ficam de fora.
+      - run: python -m pytest
+      - run: python -m build

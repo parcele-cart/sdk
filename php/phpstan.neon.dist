@@ -1,0 +1,17 @@
+# PHPStan no nível máximo. Também é o teste de tipagem do SDK (U18):
+# tests/types-check.php tem usos errados marcados com
+# `// @phpstan-ignore-next-line`; se a tipagem ficar frouxa, a linha deixa de
+# dar erro e reportUnmatchedIgnoredErrors quebra a análise.
+parameters:
+    level: max
+    # Analisa como PHP 7.4 (versão mínima do SDK): recusa recursos do PHP 8.
+    phpVersion: 70400
+    paths:
+        - src
+        - scripts
+        - examples
+        - autoload.php
+        - tests/types-check.php
+    reportUnmatchedIgnoredErrors: true
+    treatPhpDocTypesAsCertain: true
+    tmpDir: .phpstan-cache

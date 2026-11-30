@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parcelecart"
+version = "0.1.0"
+description = "SDK oficial da API da ParceleCart para Python"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ParceleCart" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["parcelecart", "pagamentos", "pix", "boleto", "cartao", "link-de-pagamento", "sdk"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://docs.parcelecart.com.br"
+Repository = "https://github.com/parcele-cart/sdk"
+Issues = "https://github.com/parcele-cart/sdk/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+parcelecart = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+# Cenários contra a API ficam fora do `pytest` padrão; rode com `pytest -m e2e`.
+addopts = "-m 'not e2e' -ra"
+markers = ["e2e: cenários contra a API de verdade (precisam de credenciais; rodar com pytest -m e2e)"]
+
+[tool.mypy]
+python_version = "3.9"
+mypy_path = "$MYPY_CONFIG_FILE_DIR/src"
+files = ["src/parcelecart", "tests/typing_check.py", "tests/scenarios/test_api_e2e.py"]
+strict = true
+warn_unused_ignores = true

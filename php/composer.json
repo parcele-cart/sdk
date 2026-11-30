@@ -1,0 +1,59 @@
+{
+    "name": "parcelecart/sdk",
+    "description": "SDK oficial da API da ParceleCart para PHP: links de pagamento, cobranças (cartão, Pix e Bolepix), pedidos, vendas, recebíveis e simulador de taxas.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "parcelecart",
+        "pagamentos",
+        "pix",
+        "boleto",
+        "cartao",
+        "link-de-pagamento",
+        "sdk"
+    ],
+    "homepage": "https://docs.parcelecart.com.br",
+    "authors": [
+        {
+            "name": "ParceleCart",
+            "homepage": "https://docs.parcelecart.com.br"
+        }
+    ],
+    "support": {
+        "docs": "https://docs.parcelecart.com.br",
+        "issues": "https://github.com/parcele-cart/sdk/issues",
+        "source": "https://github.com/parcele-cart/sdk"
+    },
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "ParceleCart\\Sdk\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ParceleCart\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "generate": "@php scripts/generate-models.php",
+        "generate:check": "@php scripts/generate-models.php --check",
+        "test": "phpunit",
+        "test:e2e": "phpunit --group e2e",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+        "lint": "@php scripts/lint.php"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

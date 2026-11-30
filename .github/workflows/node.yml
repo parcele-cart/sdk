@@ -1,0 +1,36 @@
+name: SDK Node
+
+on:
+  push:
+    branches: [main]
+    paths: ['node/**', 'openapi/**', 'fixtures/**', '.github/workflows/node.yml']
+  pull_request:
+    paths: ['node/**', 'openapi/**', 'fixtures/**', '.github/workflows/node.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24]
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - run: npm ci
+      # Os tipos commitados precisam bater com openapi/openapi.json.
+      - run: npm run generate:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
