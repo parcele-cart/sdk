@@ -3,3 +3,8 @@
 pytest==8.4.2
 mypy==1.19.1
 build==1.4.4
+# Dependências do pytest fixadas: as versões mais novas exigem Python 3.10 e o
+# packaging 26.4 usa match/case, que o mypy recusa ao checar como Python 3.9.
+packaging==26.3
+pluggy==1.6.0
+iniconfig==2.1.0

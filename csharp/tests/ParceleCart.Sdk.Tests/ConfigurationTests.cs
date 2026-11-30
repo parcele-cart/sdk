@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Net.Http;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Xunit;
@@ -52,7 +51,7 @@ namespace ParceleCart.Sdk.Tests
         [Fact(DisplayName = "U17 SdkVersion é a mesma do .csproj e vai no User-Agent")]
         public void U17_VersionMatchesProject()
         {
-            var csproj = File.ReadAllText(Path.Combine(SourceDirectory(), "..", "..", "src", "ParceleCart.Sdk", "ParceleCart.Sdk.csproj"));
+            var csproj = File.ReadAllText(SdkProjectFile());
             var version = Regex.Match(csproj, "<Version>([^<]+)</Version>").Groups[1].Value;
 
             Assert.Equal(version, ParceleCartClient.SdkVersion);
@@ -91,6 +90,16 @@ namespace ParceleCart.Sdk.Tests
             Assert.False(fake.Disposed);
         }
 
-        private static string SourceDirectory([CallerFilePath] string path = null) => Path.GetDirectoryName(path);
+        // Sobe a partir da pasta de saída dos testes até achar o .csproj do SDK. Não usa
+        // [CallerFilePath]: na CI (ContinuousIntegrationBuild) o caminho vira "/_/...".
+        private static string SdkProjectFile()
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                var candidate = Path.Combine(dir.FullName, "src", "ParceleCart.Sdk", "ParceleCart.Sdk.csproj");
+                if (File.Exists(candidate)) return candidate;
+            }
+            throw new FileNotFoundException("ParceleCart.Sdk.csproj não encontrado acima de " + AppContext.BaseDirectory);
+        }
     }
 }

@@ -13,7 +13,8 @@ permissions:
 jobs:
   test:
     name: Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 fixo: o ubuntu-latest (26.04) não tem mais o Python 3.9, o mínimo do SDK.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
