@@ -162,23 +162,21 @@ Os IDs e o detalhe de cada cenário estão em
 
 | Linguagem | Pacote | Tag |
 |---|---|---|
-| Node | `@parcelecart/sdk` (npm) | `node-vX.Y.Z` |
-| Java | `br.com.parcelecart:parcelecart-sdk` (Maven Central), pacote `br.com.parcelecart.sdk` | `java-vX.Y.Z` |
-| C# / VB.NET | `ParceleCart.Sdk` (NuGet), `netstandard2.0`, `net462`, `net8.0` e `net10.0` | `csharp-vX.Y.Z` |
-| Python | `parcelecart` (PyPI), Python 3.9+ | `python-vX.Y.Z` |
-| PHP | `parcelecart/sdk` (Composer/Packagist), PHP 7.4+ | `php-vX.Y.Z` |
-| Delphi | Boss (`boss.json` na raiz) ou pasta `delphi/src` | `delphi-vX.Y.Z` |
+| Node | `@parcelecart/sdk` (.tgz anexado à Release do GitHub pelo workflow `node-release.yml`; não vai para o npm) | `node-vX.Y.Z` |
+| Java | `br.com.parcelecart:parcelecart-sdk`, pacote `br.com.parcelecart.sdk` (.jar e .pom anexados à Release do GitHub pelo workflow `java-release.yml`; não vai para o Maven Central) | `java-vX.Y.Z` |
+| C# / VB.NET | `ParceleCart.Sdk`, `netstandard2.0`, `net462`, `net8.0` e `net10.0` (.nupkg anexado à Release do GitHub pelo workflow `csharp-release.yml`; não vai para o nuget.org) | `csharp-vX.Y.Z` |
+| Python | `parcelecart`, Python 3.9+ (.whl e .tar.gz anexados à Release do GitHub pelo workflow `python-release.yml`; não vai para o PyPI) | `python-vX.Y.Z` |
+| PHP | `parcelecart/sdk`, PHP 7.4+ (.zip anexado à Release do GitHub pelo workflow `php-release.yml`, instalado pelo Composer com repositório do tipo `package`; não vai para o Packagist) | `php-vX.Y.Z` |
+| Delphi | Boss (`boss.json` na raiz, sem versão fixa) ou .zip das units anexado à Release do GitHub pelo workflow `delphi-release.yml` | `delphi-vX.Y.Z` |
 
 - Versões independentes, SemVer.
-- Antes da primeira publicação: reservar a organização `@parcelecart` no npm,
-  validar o namespace `br.com.parcelecart` no Maven Central (registro TXT no
-  DNS de parcelecart.com.br), reservar o prefixo `ParceleCart` no NuGet, o nome
-  `parcelecart` no PyPI e o vendor `parcelecart` no Packagist.
+- Nenhuma linguagem vai para registro público (npm, Maven Central, NuGet, PyPI,
+  Packagist): a tag `<linguagem>-vX.Y.Z` dispara o workflow
+  `<linguagem>-release.yml`, que confere a versão da tag com o manifesto, roda
+  os testes e anexa os arquivos a uma Release do GitHub.
 - **Todo o código fica neste repositório**, cada linguagem na sua pasta. Não
   existe outro repositório para editar.
-- Packagist (PHP) e Boss (Delphi) esperam o `composer.json`/`boss.json` na raiz
-  e tags sem prefixo. Para o PHP, a opção preferida é um `composer.json` na raiz
-  apontando para `php/src`, com o PHP usando as tags `vX.Y.Z`. Um espelho
-  automático (gerado pela CI, só leitura) é o plano B.
+- O Boss (Delphi) espera o `boss.json` na raiz e tags sem prefixo: com
+  `delphi-vX.Y.Z`, o `boss install` não fixa versão (não validado).
 - O Delphi não compila em CI gratuita: cada versão é validada por alguém com
   Delphi licenciado, seguindo `delphi/VALIDAR.md`.

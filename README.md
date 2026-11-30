@@ -8,12 +8,12 @@ Escolha a sua linguagem:
 
 | Linguagem | Guia | Pacote | Situação |
 |---|---|---|---|
-| **Node.js** (TypeScript) | [node/README.md](node/README.md) | `@parcelecart/sdk` | Em desenvolvimento |
-| **Java** | [java/README.md](java/README.md) | `br.com.parcelecart:parcelecart-sdk` | Em desenvolvimento |
-| **C# / VB.NET** (.NET Framework 4.6.1+ e .NET 8+) | [csharp/README.md](csharp/README.md) | `ParceleCart.Sdk` (NuGet) | Em desenvolvimento |
-| **Python** (3.9 ou mais novo) | [python/README.md](python/README.md) | `parcelecart` (PyPI) | Em desenvolvimento |
-| **PHP** (7.4 ou mais novo) | [php/README.md](php/README.md) | `parcelecart/sdk` (Composer) | Em desenvolvimento |
-| **Delphi** (Delphi 7 ou mais novo) | [delphi/README.md](delphi/README.md) | Boss ou pasta `delphi/src` | Em desenvolvimento |
+| **Node.js** (TypeScript) | [node/README.md](node/README.md) | `@parcelecart/sdk` ([Releases do GitHub](https://github.com/parcele-cart/sdk/releases)) | Em desenvolvimento |
+| **Java** | [java/README.md](java/README.md) | `br.com.parcelecart:parcelecart-sdk` ([Releases do GitHub](https://github.com/parcele-cart/sdk/releases)) | Em desenvolvimento |
+| **C# / VB.NET** (.NET Framework 4.6.1+ e .NET 8+) | [csharp/README.md](csharp/README.md) | `ParceleCart.Sdk` ([Releases do GitHub](https://github.com/parcele-cart/sdk/releases)) | Em desenvolvimento |
+| **Python** (3.9 ou mais novo) | [python/README.md](python/README.md) | `parcelecart` ([Releases do GitHub](https://github.com/parcele-cart/sdk/releases)) | Em desenvolvimento |
+| **PHP** (7.4 ou mais novo) | [php/README.md](php/README.md) | `parcelecart/sdk` ([Releases do GitHub](https://github.com/parcele-cart/sdk/releases)) | Em desenvolvimento |
+| **Delphi** (Delphi 7 ou mais novo) | [delphi/README.md](delphi/README.md) | Boss ou `.zip` das units ([Releases do GitHub](https://github.com/parcele-cart/sdk/releases)) | Em desenvolvimento |
 
 Cada guia tem instalação, primeiros passos, um exemplo por recurso, erros e
 segurança.

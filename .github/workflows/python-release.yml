@@ -1,0 +1,55 @@
+name: SDK Python (release)
+
+# Publica o SDK Python como .whl e .tar.gz numa Release do GitHub (não vai para o PyPI).
+# Dispara ao enviar uma tag python-vX.Y.Z, que precisa bater com a version de python/pyproject.toml.
+on:
+  push:
+    tags: ['python-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    # Mesmo runner do python.yml (Ubuntu 24.04 fixo).
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # criar a Release e anexar o .whl e o .tar.gz
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: python/requirements-dev.txt
+      # A tag python-vX.Y.Z precisa ser igual à version do pyproject.toml.
+      - name: Conferir versão da tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#python-v}"
+          PKG_VERSION="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME (versão $TAG_VERSION) diferente da version do python/pyproject.toml ($PKG_VERSION)."
+            exit 1
+          fi
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python scripts/generate_types.py --check
+      - run: python -m mypy
+      - run: python -m pytest
+      # Gera dist/parcelecart-X.Y.Z-py3-none-any.whl e dist/parcelecart-X.Y.Z.tar.gz.
+      - run: python -m build
+      - name: Criar a Release com o .whl e o .tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#python-v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/parcelecart-$VERSION-py3-none-any.whl" \
+            "dist/parcelecart-$VERSION.tar.gz" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SDK Python $VERSION" \
+            --notes "Instalação: pip install https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/parcelecart-$VERSION-py3-none-any.whl"

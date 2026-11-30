@@ -35,19 +35,58 @@ vendas, recebíveis e simulador de taxas.
 
 ## 2. Instalação
 
-> O pacote ainda não foi publicado no Packagist. O comando abaixo vale a partir
-> da primeira versão publicada.
+**Com Composer.** Acrescente o bloco `repositories` ao `composer.json` do seu
+projeto:
+
+```json
+{
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "parcelecart/sdk",
+                "version": "0.1.0",
+                "dist": {
+                    "url": "https://github.com/parcele-cart/sdk/releases/download/php-v0.1.0/parcelecart-sdk-php-0.1.0.zip",
+                    "type": "zip"
+                },
+                "require": {
+                    "php": ">=7.4",
+                    "ext-curl": "*",
+                    "ext-json": "*"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "ParceleCart\\Sdk\\": "src/"
+                    }
+                }
+            }
+        }
+    ]
+}
+```
+
+E instale:
 
 ```bash
-composer require parcelecart/sdk
+composer require parcelecart/sdk:0.1.0
 ```
 
 ```php
 require __DIR__ . '/vendor/autoload.php';
 ```
 
-**Sem Composer** (hospedagem sem terminal): copie a pasta do SDK para o seu
-projeto e use o autoload que vem com ele.
+> O bloco `repositories` é obrigatório: o pacote é distribuído pelas
+> [Releases do GitHub](https://github.com/parcele-cart/sdk/releases), não pelo
+> Packagist. Sem ele, o Composer procura `parcelecart/sdk` no Packagist. Para
+> atualizar, troque a versão no bloco (em `version` e nas duas posições do
+> link) e rode `composer require parcelecart/sdk:<nova versão>`. O namespace
+> continua o mesmo: `ParceleCart\Sdk`.
+
+**Sem Composer** (hospedagem sem terminal): baixe o
+[`parcelecart-sdk-php-0.1.0.zip`](https://github.com/parcele-cart/sdk/releases/download/php-v0.1.0/parcelecart-sdk-php-0.1.0.zip),
+descompacte numa pasta `parcelecart-sdk` dentro do seu projeto e use o autoload
+que vem com ele.
 
 ```php
 require __DIR__ . '/parcelecart-sdk/autoload.php';
@@ -527,7 +566,8 @@ vendor/bin/phpstan analyse               # nível máximo, como PHP 7.4; inclui 
 - O `composer.lock` não é versionado (é uma biblioteca); a CI testa do PHP 7.4
   ao 8.4 (`../.github/workflows/php.yml`).
 - A versão fica em `ParceleCart::VERSION` (vai no `User-Agent`). O
-  `composer.json` não tem `version`: o Composer lê a versão da tag.
+  `composer.json` não tem `version`: a release confere a tag `php-vX.Y.Z` com
+  `ParceleCart::VERSION`.
 
 Cenários contra a API (E01–E18), descritos em
 [`../scenarios/README.md`](../scenarios/README.md):
@@ -539,16 +579,15 @@ PARCELECART_CLIENT_ID=... PARCELECART_CLIENT_SECRET=... PARCELECART_ENVIRONMENT=
 
 Sem as variáveis, os cenários aparecem como pulados e nada é chamado.
 
-### Publicação no Packagist
+### Publicação
 
-O Packagist exige o `composer.json` na **raiz** do repositório e lê a versão de
-tags **sem prefixo** (`v0.1.0` ou `0.1.0`). Neste monorepo o `composer.json`
-fica em `php/` e as tags são `php-vX.Y.Z`. Por isso o pacote é publicado por um
-**espelho só de leitura** (por exemplo `parcele-cart/sdk-php`), gerado da pasta
-`php/` (`git subtree split --prefix=php`), com a tag `vX.Y.Z` correspondente à
-`php-vX.Y.Z` daqui. Ninguém faz commit direto no espelho.
+A tag `php-vX.Y.Z` (igual a `ParceleCart::VERSION`) dispara o workflow
+`../.github/workflows/php-release.yml`, que roda os testes e anexa o
+`parcelecart-sdk-php-X.Y.Z.zip` a uma Release do GitHub. O pacote não vai para o
+Packagist: quem instala declara o repositório do tipo `package` (seção 2).
 
-O `.gitattributes` tira `tests/`, `scripts/` e as configurações de
-desenvolvimento do pacote que o Composer baixa.
+O `.zip` é gerado com `git archive` da pasta `php/`, com o `composer.json` na
+raiz e o `LICENSE`. O `.gitattributes` tira `tests/`, `scripts/` e as
+configurações de desenvolvimento.
 
 As regras comuns às linguagens estão em [`../CONTRIBUTING.md`](../CONTRIBUTING.md).

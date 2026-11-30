@@ -1,0 +1,60 @@
+name: SDK PHP (release)
+
+# Publica o SDK PHP como .zip numa Release do GitHub (não vai para o Packagist).
+# Dispara ao enviar uma tag php-vX.Y.Z, que precisa bater com ParceleCart::VERSION (php/src/ParceleCart.php).
+on:
+  push:
+    tags: ['php-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # criar a Release e anexar o .zip
+    defaults:
+      run:
+        working-directory: php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json
+          coverage: none
+          tools: composer:v2
+      # O composer.json não tem version: a versão do SDK fica em ParceleCart::VERSION.
+      - name: Conferir versão da tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#php-v}"
+          PKG_VERSION="$(php -r 'require "autoload.php"; echo \ParceleCart\Sdk\ParceleCart::VERSION;')"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME (versão $TAG_VERSION) diferente de ParceleCart::VERSION em php/src/ParceleCart.php ($PKG_VERSION)."
+            exit 1
+          fi
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: php scripts/lint.php
+      - run: php scripts/generate-models.php --check
+      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      # O git archive respeita o php/.gitattributes (tira tests/, scripts/ e as configurações
+      # de desenvolvimento) e não leva o vendor/. O composer.json fica na raiz do .zip.
+      - name: Gerar o .zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#php-v}"
+          git archive --format=zip -o "parcelecart-sdk-php-$VERSION.zip" HEAD:php
+          zip -j "parcelecart-sdk-php-$VERSION.zip" ../LICENSE
+      - name: Criar a Release com o .zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#php-v}"
+          gh release create "$GITHUB_REF_NAME" "parcelecart-sdk-php-$VERSION.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SDK PHP $VERSION" \
+            --notes "Instalação com Composer: declare o repositório do tipo package com dist.url https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/parcelecart-sdk-php-$VERSION.zip e rode composer require parcelecart/sdk:$VERSION (passo a passo em php/README.md). Sem Composer: descompacte e use o autoload.php."

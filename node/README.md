@@ -34,16 +34,17 @@ Bolepix), pedidos, vendas, recebíveis e simulador de taxas.
 
 ## 2. Instalação
 
-> O pacote ainda não foi publicado no npm. Os comandos abaixo valem a partir da
-> primeira versão publicada.
-
 ```bash
-npm install @parcelecart/sdk
+npm install https://github.com/parcele-cart/sdk/releases/download/node-v0.1.0/parcelecart-sdk-0.1.0.tgz
 # ou
-yarn add @parcelecart/sdk
+yarn add https://github.com/parcele-cart/sdk/releases/download/node-v0.1.0/parcelecart-sdk-0.1.0.tgz
 # ou
-pnpm add @parcelecart/sdk
+pnpm add https://github.com/parcele-cart/sdk/releases/download/node-v0.1.0/parcelecart-sdk-0.1.0.tgz
 ```
+
+> O pacote é distribuído pelas [Releases do GitHub](https://github.com/parcele-cart/sdk/releases),
+> não pelo npm. Para atualizar, troque a versão no link (nas duas posições) e rode
+> o comando de novo. O `import` continua o mesmo: `@parcelecart/sdk`.
 
 Funciona com `import` (ESM) e com `require` (CommonJS).
 

@@ -1,0 +1,54 @@
+name: SDK Node (release)
+
+# Publica o SDK Node como arquivo .tgz numa Release do GitHub (não vai para o npm).
+# Dispara ao enviar uma tag node-vX.Y.Z, que precisa bater com a version de node/package.json.
+on:
+  push:
+    tags: ['node-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # criar a Release e anexar o .tgz
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      # A tag node-vX.Y.Z precisa ser igual à version do package.json.
+      - name: Conferir versão da tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#node-v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME (versão $TAG_VERSION) diferente da version do node/package.json ($PKG_VERSION)."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run generate:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # O prepack gera o dist e copia o LICENSE. O nome sai como parcelecart-sdk-X.Y.Z.tgz.
+      - name: Gerar o pacote
+        run: npm pack
+      - name: Criar a Release com o .tgz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#node-v}"
+          gh release create "$GITHUB_REF_NAME" "parcelecart-sdk-$VERSION.tgz" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SDK Node $VERSION" \
+            --notes "Instalação: npm install https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/parcelecart-sdk-$VERSION.tgz"

@@ -1,0 +1,72 @@
+name: SDK C# (release)
+
+# Publica o SDK C# como .nupkg numa Release do GitHub (não vai para o nuget.org).
+# Dispara ao enviar uma tag csharp-vX.Y.Z, que precisa bater com a <Version> do ParceleCart.Sdk.csproj.
+on:
+  push:
+    tags: ['csharp-v*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  windows:
+    name: Windows (.NET Framework 4.8)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: csharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Prova que o pacote (build net462) funciona no .NET Framework 4.8 dos sistemas legados.
+      - run: dotnet test -c Release -f net48 --logger "console;verbosity=normal"
+
+  release:
+    name: Release ${{ github.ref_name }}
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # criar a Release e anexar o .nupkg
+    defaults:
+      run:
+        working-directory: csharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # A tag csharp-vX.Y.Z precisa ser igual à <Version> do ParceleCart.Sdk.csproj.
+      - name: Conferir versão da tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#csharp-v}"
+          PKG_VERSION="$(dotnet msbuild src/ParceleCart.Sdk/ParceleCart.Sdk.csproj -getProperty:Version)"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME (versão $TAG_VERSION) diferente da <Version> do csharp/src/ParceleCart.Sdk/ParceleCart.Sdk.csproj ($PKG_VERSION)."
+            exit 1
+          fi
+      - run: node scripts/generate-models.mjs --check
+      - run: dotnet restore
+      - run: dotnet build -c Release --no-restore -p:ContinuousIntegrationBuild=true
+      - run: dotnet test -c Release --no-build -f net10.0 --logger "console;verbosity=normal"
+      # Gera artifacts/ParceleCart.Sdk.X.Y.Z.nupkg (e o .snupkg de símbolos, que não vai para a Release).
+      - run: dotnet pack src/ParceleCart.Sdk -c Release --no-build -o artifacts
+      - name: Criar a Release com o .nupkg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#csharp-v}"
+          gh release create "$GITHUB_REF_NAME" "artifacts/ParceleCart.Sdk.$VERSION.nupkg" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SDK C# $VERSION" \
+            --notes "Instalação: salve ParceleCart.Sdk.$VERSION.nupkg na pasta ./pacotes, crie o nuget.config com essa fonte e o packageSourceMapping e rode dotnet add package ParceleCart.Sdk --version $VERSION (passo a passo em csharp/README.md)."

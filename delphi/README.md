@@ -41,13 +41,10 @@ vendas, recebíveis e simulador de taxas.
 
 ## 2. Instalação
 
-> O SDK ainda não foi publicado. As instruções abaixo valem a partir da primeira
-> versão.
-
 ### Com o Boss (Delphi XE ou mais novo)
 
 ```bash
-boss install <endereço do repositório git do SDK>
+boss install github.com/parcele-cart/sdk
 ```
 
 O Boss lê o `boss.json` da raiz do repositório e coloca `delphi/src` no
@@ -55,8 +52,11 @@ caminho de busca do projeto.
 
 ### Manual (funciona em todas as versões, inclusive Delphi 7)
 
-1. Baixe o repositório (ou o `.zip` da versão).
-2. Aponte o Delphi para a pasta `delphi\src`:
+1. Baixe o
+   [`parcelecart-sdk-delphi-0.1.0.zip`](https://github.com/parcele-cart/sdk/releases/download/delphi-v0.1.0/parcelecart-sdk-delphi-0.1.0.zip)
+   e descompacte numa pasta (por exemplo `C:\Componentes\ParceleCart`). O `.zip`
+   traz só as units de `delphi\src`.
+2. Aponte o Delphi para essa pasta:
    - **Delphi 2009 ou mais novo:** *Tools > Options > Language > Delphi >
      Library > Library Path* (ou só no projeto: *Project > Options > Delphi
      Compiler > Search path*).
@@ -570,10 +570,15 @@ node delphi/scripts/generate-models.mjs --check  # só confere (é o que o CI ro
   Cenários contra a API (E01–E18) estão em
   [`../scenarios/README.md`](../scenarios/README.md).
 - **Versão:** `ParceleCartSdkVersion` em `ParceleCart.Http.pas` e `version` em
-  `../boss.json` andam juntos (há teste). O Boss lê as versões das **tags do
-  Git** (SemVer, como `v0.1.0`); este repositório usa `node-vX.Y.Z` e
-  `java-vX.Y.Z`, que o Boss não entende. Antes de publicar, falta decidir a
-  estratégia de tags do Delphi (por exemplo, reservar `vX.Y.Z` para o Delphi ou
-  publicar o Delphi num repositório próprio).
+  `../boss.json` andam juntos (há teste). A tag `delphi-vX.Y.Z` (igual às duas)
+  dispara o workflow `../.github/workflows/delphi-release.yml`, que confere os
+  modelos e o ASCII e anexa o `parcelecart-sdk-delphi-X.Y.Z.zip` (units de
+  `src/` e o `LICENSE`) a uma Release do GitHub. Valide antes no Windows
+  ([VALIDAR.md](VALIDAR.md)): o CI não compila.
+- **Boss:** lê as versões das **tags do Git** (SemVer, como `v0.1.0`); este
+  repositório usa `<linguagem>-vX.Y.Z`, que o Boss não deve entender (não
+  validado). Por isso a documentação só mostra `boss install` sem versão.
+  Fixar versão pelo Boss exige outra estratégia de tags (por exemplo, reservar
+  `vX.Y.Z` para o Delphi ou publicar o Delphi num repositório próprio).
 
 As regras comuns às linguagens estão em [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
