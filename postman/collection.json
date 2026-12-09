@@ -19,7 +19,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Autenticar usuário\", function () {",
+											"pm.test(\"Autenticar usuário - Cenário de Sucesso #1 - Retorna o token e salva em TOKEN\", function () {",
 											"    pm.response.to.be.json;",
 											"",
 											"    const responseBody = pm.response.json();",
@@ -137,7 +137,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Autenticar usuário - Cenário de Falha #2- Dados inválidos\", function () {",
+											"pm.test(\"Autenticar usuário - Cenário de Falha #2 - Dados inválidos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -203,7 +203,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Atualizar o token da aplicação\", function () {",
+											"pm.test(\"Atualizar o token da aplicação - Cenário de Sucesso #1 - Retorna novo token válido\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -256,13 +256,13 @@
 							"response": []
 						},
 						{
-							"name": "Atualizar o token da aplicação - Cenário de Sucesso #1",
+							"name": "Atualizar o token da aplicação - Cenário de Sucesso #2",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Atualizar o token da aplicação - Cenário de Sucesso #1 - O Token atual, permanece válido\", function () {",
+											"pm.test(\"Atualizar o token da aplicação - Cenário de Sucesso #2 - O token atual permanece válido\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -321,7 +321,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Atualizar o token da aplicação - Cenário de Falha #1 - O Token atual, permanece válido\", function () {",
+											"pm.test(\"Atualizar o token da aplicação - Cenário de Falha #1 - Token inválido é recusado\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -375,6 +375,47 @@
 							"response": []
 						}
 					]
+				},
+				{
+					"name": "Chamada sem token",
+					"item": [
+						{
+							"name": "Chamada sem token - Cenário de Falha #1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Rota privada sem o header Authorization: tem de recusar, nunca 2xx.",
+											"// V1 e V2 respondem 400 { message: ['Unauthorized'] }; aceita de 400 a 403.",
+											"pm.test(\"Chamada sem token - Cenário de Falha #1 - Recusa com status entre 400 e 403\", function () {",
+											"    pm.expect(pm.response.code).to.be.within(400, 403);",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/v1/sale/list",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"sale",
+										"list"
+									]
+								}
+							},
+							"response": []
+						}
+					]
 				}
 			]
 		},
@@ -391,7 +432,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Simular taxas de pagamento\", function () {",
+											"pm.test(\"Simular taxas de pagamento - Cenário de Sucesso #1 - Retorna taxas de CREDIT_CARD, PIX e DEBIT\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -448,7 +489,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Autenticar usuário - Cenário de Falha #1 - Falta envio de campos\", function () {",
+											"pm.test(\"Simular taxas de pagamento - Cenário de Falha #1 - Falta envio de campos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -519,7 +560,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Autenticar usuário - Cenário de Falha #1 - Não deve permitir envio de valores negativos\", function () {",
+											"pm.test(\"Simular taxas de pagamento - Cenário de Falha #2 - Não deve permitir valor negativo\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -586,7 +627,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Autenticar usuário - Cenário de Falha #1 - Não deve permitir envio de valores negativos\", function () {",
+											"pm.test(\"Simular taxas de pagamento - Cenário de Falha #3 - Não deve permitir valor zero\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -657,13 +698,13 @@
 					"name": "Criação de link de pagamentos",
 					"item": [
 						{
-							"name": "Criação de links de pagamentos",
+							"name": "Criação de link de pagamentos",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Criação de links de pagamentos\", function () {",
+											"pm.test(\"Criação de link de pagamentos - Cenário de Sucesso #1 - Retorna o link criado e salva ID_PAYMENT_LINK\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -761,7 +802,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #1- Dados inválidos\", function () {",
+											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #1 - Dados inválidos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -837,7 +878,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #2- Dados inválidos - # Estrutura do Objecto responseBody\", function () {",
+											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #2 - Estrutura da resposta de erro\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -852,7 +893,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #3- Dados inválidos - #Validando caso houver os dados pedidos \", function () {",
+											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #2 - Validação dos pedidos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json(); ",
 											"",
@@ -868,14 +909,14 @@
 											"    pm.expect(responseBody.message).to.be.contain(\"orders.1.Descrição do pedido deve ser em formato de string\");",
 											"});",
 											"",
-											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #3- Dados inválidos - # Validando valores\", function () {",
+											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #2 - Validação do valor\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
 											"    pm.expect(responseBody.message).to.be.contain(\"O valor líquido deve ser em centavos\"); ",
 											"});",
 											"",
-											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #3- Dados inválidos - # Validando data de expiração\", function () {",
+											"pm.test(\"Criação de link de pagamentos - Cenário de Falha #2 - Validação da data de expiração\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											" ",
@@ -947,13 +988,13 @@
 					"name": "Listagem de links de pagamentos",
 					"item": [
 						{
-							"name": "Listagem de links de pagamentos - Cenário de Sucesso # Nenhuma query",
+							"name": "Listagem de links de pagamentos - Cenário de Sucesso #1 - Nenhuma query",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Listagem de links de pagamentos - # Nenhuma query - # Deve retornar object de paginação - pageInfo\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Sucesso #1 - Objeto de paginação (pageInfo)\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -980,7 +1021,7 @@
 											"",
 											"});",
 											"",
-											"pm.test(\"Listagem de links de pagamentos - # Nenhuma query - # Deve retornar object de resultados - edges\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Sucesso #1 - Objeto de resultados (edges)\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -995,7 +1036,7 @@
 											"",
 											"});",
 											"",
-											"pm.test(\"Listagem de links de pagamentos - # Nenhuma query - # Deve setar como variável de ambiente ID_PAYMENT_LINK\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Sucesso #1 - Salva ID_PAYMENT_LINK\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    pm.environment.set(\"ID_PAYMENT_LINK\", responseBody.edges[0].node.id);",
@@ -1051,13 +1092,13 @@
 							"response": []
 						},
 						{
-							"name": "Listagem de links de pagamentos - Cenário de Sucesso # Com queries",
+							"name": "Listagem de links de pagamentos - Cenário de Sucesso #2 - Com queries",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Listagem de links de pagamentos - # Com queries - # Deve retornar object de paginação - pageInfo\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Sucesso #2 - Paginação conforme a query (pageInfo)\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -1086,7 +1127,7 @@
 											"    pm.expect(responseBody.pageInfo.hasNextPage).to.be.a('boolean'); ",
 											"});",
 											"",
-											"pm.test(\"Listagem de links de pagamentos - # Com query - # Deve retornar object de resultados - edges\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Sucesso #2 - Objeto de resultados (edges)\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1174,7 +1215,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Listagem de links de pagamentos - Cenário de Falha #1 - Dados inválidos\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Falha #1 - Estrutura da resposta de erro\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1190,7 +1231,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Listagem de links de pagamentos - Cenário de Falha #1- Validador query da paginação\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Falha #1 - Validação da ordenação\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1203,7 +1244,7 @@
 											"});",
 											"",
 											"",
-											"pm.test(\"Listagem de links de pagamentos - Cenário de Falha #3- Validador query da ordenação\", function () {",
+											"pm.test(\"Listagem de links de pagamentos - Cenário de Falha #1 - Validação da paginação\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1284,7 +1325,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Exibir detalhes de um link de pagamento\", function () {",
+											"pm.test(\"Exibir detalhes de um link de pagamento - Cenário de Sucesso #1 - Retorna id e status do link\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1352,7 +1393,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Exibir detalhes de um link de pagamentos - Cenário de Falha #1- Dados inválidos\", function () {",
+											"pm.test(\"Exibir detalhes de um link de pagamentos - Cenário de Falha #1 - Estrutura da resposta de erro\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1367,7 +1408,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de um link de pagamentos - Cenário de Falha #1- Validar mensagem\", function () {",
+											"pm.test(\"Exibir detalhes de um link de pagamentos - Cenário de Falha #1 - Mensagem de ID inválido\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1444,7 +1485,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Adiciona ou atualiza pedidos\", function () {",
+											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Sucesso #1 - Status HTTP 201\", function () {",
 											"    pm.response.to.have.status(201);",
 											"});"
 										],
@@ -1505,7 +1546,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - #Validando caso houver os dados gerais\", function () {",
+											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - Validação dos dados gerais\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -1519,7 +1560,7 @@
 											"    pm.expect(responseBody.message).to.deep.include.members(expectedMessages);",
 											"});",
 											"",
-											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - #Validando caso houver os dados pedidos \", function () {",
+											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - Validação dos pedidos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json(); ",
 											"",
@@ -1582,7 +1623,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - Falta envio de campos\", function () {",
+											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #2 - Dados inválidos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1597,7 +1638,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - #Validando caso houver os dados gerais\", function () {",
+											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #2 - Validação dos dados gerais\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1609,7 +1650,7 @@
 											"    pm.expect(responseBody.message).to.deep.include.members(expectedMessages);",
 											"});",
 											"",
-											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #1 - #Validando caso houver os dados pedidos \", function () {",
+											"pm.test(\"Adiciona ou atualiza pedidos - Cenário de Falha #2 - Validação dos pedidos\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json(); ",
 											"",
@@ -1682,7 +1723,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Relatório recebíveis do dia\", function () {",
+											"pm.test(\"Relatório recebíveis do dia - Cenário de Sucesso #1 - Recebíveis de cartão e Pix\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1750,13 +1791,13 @@
 							"response": []
 						},
 						{
-							"name": "Relatório recebíveis do dia  - Cenário de Falha #1",
+							"name": "Relatório recebíveis do dia - Cenário de Falha #1",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Relatório recebíveis do dia - Cenário de Falha #1 - Parametros errados\", function () {",
+											"pm.test(\"Relatório recebíveis do dia - Cenário de Falha #1 - Parâmetros errados\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1772,7 +1813,7 @@
 											"});",
 											"",
 											"",
-											"pm.test(\"Relatório recebíveis do dia - Cenário de Falha #2 - Parametros errados\", function () {",
+											"pm.test(\"Relatório recebíveis do dia - Cenário de Falha #1 - Mensagens de validação de dia, mês e ano\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1854,7 +1895,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Relatório recebíveis do mês\", function () {",
+											"pm.test(\"Relatório recebíveis do mês - Cenário de Sucesso #1 - Recebíveis por dia do mês\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1917,7 +1958,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Relatório recebíveis do mês - Cenário de Falha #1 - Falta envio de campos\", function () {",
+											"pm.test(\"Relatório recebíveis do mês - Cenário de Falha #1 - Parâmetros errados\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -1932,7 +1973,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Relatório recebíveis do mês - Cenário de Falha #1 - Falta envio de campos\", function () {",
+											"pm.test(\"Relatório recebíveis do mês - Cenário de Falha #1 - Mensagens de validação de mês e ano\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2004,13 +2045,13 @@
 					"name": "Listagem de vendas",
 					"item": [
 						{
-							"name": "Listagem de vendas - Cenário de Sucesso # Nenhuma query",
+							"name": "Listagem de vendas - Cenário de Sucesso #1 - Nenhuma query",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Dados da páginação\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #1 - Dados da paginação\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2036,7 +2077,7 @@
 											"    pm.expect(responseBody.pageInfo.hasNextPage).to.be.a('boolean');",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Resultados\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #1 - Resultados\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -2093,7 +2134,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Deve setar como variável de ambiente ID_PAYMENT_LINK\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #1 - Salva ID_SALE\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    pm.environment.set(\"ID_SALE\", responseBody.edges[0].node.id);",
@@ -2140,13 +2181,13 @@
 							"response": []
 						},
 						{
-							"name": "Listagem de vendas - Cenário de Sucesso # Com queries",
+							"name": "Listagem de vendas - Cenário de Sucesso #2 - Com queries",
 							"event": [
 								{
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Dados da páginação\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Dados da paginação\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2172,7 +2213,7 @@
 											"    pm.expect(responseBody.pageInfo.hasNextPage).to.be.a('boolean');",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Resultados\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Resultados\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -2229,7 +2270,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação paginação\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação da paginação\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2242,7 +2283,7 @@
 											"    pm.expect(responseBody.pageInfo.currentPage).to.be.eql(3);",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação ordenação\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação da ordenação\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2267,7 +2308,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'status'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'status'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2289,7 +2330,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro pedido 'order'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro pedido 'order'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2319,7 +2360,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'typeOfPayment'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'typeOfPayment'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2341,7 +2382,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'typeOfSale'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'typeOfSale'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2363,7 +2404,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'installment'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'installment'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2385,7 +2426,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'minValueLiquid'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'minValueLiquid'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2407,7 +2448,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'maxValueLiquid'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'maxValueLiquid'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2429,7 +2470,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'minValueBrute'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'minValueBrute'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2451,7 +2492,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'maxValueBrute'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'maxValueBrute'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2473,7 +2514,7 @@
 											"     });",
 											"});",
 											"",
-											"pm.test(\"Listagem de vendas - Cenário de Sucesso - # Validação filtro 'brand'\", function () {",
+											"pm.test(\"Listagem de vendas - Cenário de Sucesso #2 - Validação do filtro 'brand'\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2608,7 +2649,7 @@
 									"script": {
 										"exec": [
 											"pm.test(",
-											"  \"Listagem de vendas- Cenário de Falha #1 - Estrutura básica\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura básica\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2626,7 +2667,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #2 - Estrutura com falha - paginação\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - paginação\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2643,7 +2684,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #3 - Estrutura com falha - ordenação\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - ordenação\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2658,7 +2699,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #4 - Estrutura com falha - status\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - status\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2670,7 +2711,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #5 - Estrutura com falha - typeOfPayment\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - typeOfPayment\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2684,7 +2725,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #6 - Estrutura com falha - typeOfSale\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - typeOfSale\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2696,7 +2737,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #7 - Estrutura com falha - installment\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - installment\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2708,7 +2749,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #8 - Estrutura com falha - minValueLiquid\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - minValueLiquid\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2722,7 +2763,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #9 - Estrutura com falha - maxValueLiquid\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - maxValueLiquid\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2736,7 +2777,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #10 - Estrutura com falha - minValueBrute\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - minValueBrute\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2748,7 +2789,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #11 - Estrutura com falha - maxValueBrute\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - maxValueBrute\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2760,7 +2801,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #12 - Estrutura com falha - brand\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - brand\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2772,7 +2813,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #13 - Estrutura com falha - startDate\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - startDate\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2784,7 +2825,7 @@
 											");",
 											"",
 											"pm.test(",
-											"  \"Listagem de vendas - Cenário de Falha #14 - Estrutura com falha - endDate\",",
+											"  \"Listagem de vendas - Cenário de Falha #1 - Estrutura com falha - endDate\",",
 											"  function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
@@ -2918,7 +2959,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se a data da venda está presente e é uma string no formato ISO\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se a data da venda está presente e é uma string no formato ISO\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2927,7 +2968,7 @@
 											"    pm.expect(new Date(responseBody.dateOfSale)).to.be.a('Date');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o valor bruto da venda está presente e é um número\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o valor bruto da venda está presente e é um número\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2935,7 +2976,7 @@
 											"    pm.expect(responseBody.valueBrute).to.be.a('number');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o valor líquido da venda está presente e é um número\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o valor líquido da venda está presente e é um número\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2943,7 +2984,7 @@
 											"    pm.expect(responseBody.valueLiquid).to.be.a('number');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o status da venda está presente e é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o status da venda está presente e é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2951,7 +2992,7 @@
 											"    pm.expect(responseBody.status).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o tipo de pagamento está presente e é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o tipo de pagamento está presente e é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2959,7 +3000,7 @@
 											"    pm.expect(responseBody.typeOfPayment).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o número de parcelas está presente e é um número\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o número de parcelas está presente e é um número\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2967,7 +3008,7 @@
 											"    pm.expect(responseBody.installment).to.be.a('number');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o tipo de venda está presente e é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o tipo de venda está presente e é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2975,7 +3016,7 @@
 											"    pm.expect(responseBody.typeOfSale).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o número do cartão está presente e é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o número do cartão está presente e é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2983,7 +3024,7 @@
 											"    pm.expect(responseBody.cardNumber).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se a marca do cartão está presente e é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se a marca do cartão está presente e é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -2992,7 +3033,7 @@
 											"});",
 											"",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se o estabelecimento está presente e tem uma propriedade 'name' que é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se o estabelecimento está presente e tem uma propriedade 'name' que é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -3001,7 +3042,7 @@
 											"    pm.expect(responseBody.establishment).to.have.property('name').that.is.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se a taxa de transação está presente e é uma string\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se a taxa de transação está presente e é uma string\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -3009,7 +3050,7 @@
 											"    pm.expect(responseBody.feeTr).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Verifica se outros campos estão presentes\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Sucesso #1 - Verifica se outros campos estão presentes\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -3068,7 +3109,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Exibir detalhes de uma venda - Cenário de Falha #1 - Falta envio de campos\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Falha #1 - ID inválido\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -3083,7 +3124,7 @@
 											"    pm.expect(responseBody.path).to.be.a('string');",
 											"});",
 											"",
-											"pm.test(\"Exibir detalhes de uma venda - Cenário de Falha #1 - Envio de dados errados\", function () {",
+											"pm.test(\"Exibir detalhes de uma venda - Cenário de Falha #1 - Mensagem de ID inválido\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"",
@@ -3155,7 +3196,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Pagamento com Boleto Bancário e PIX QR Code - Cenário de Sucesso\", function () {",
+											"pm.test(\"Geração de Boleto Bancário e PIX QR Code (Bolepix) - Cenário de Sucesso #1 - Retorna link, boleto e Pix sem erros\", function () {",
 											"    pm.response.to.be.json;",
 											"    const responseBody = pm.response.json();",
 											"    ",
@@ -3284,9 +3325,32 @@
 									"listen": "test",
 									"script": {
 										"exec": [
-											"pm.test(\"Pagamento com Boleto Bancário e PIX QR Code - Cenário de Sucesso\", function () {",
+											"pm.test(\"Pagamento com cartão de crédito - Cenário de Sucesso #1 - Status HTTP 201\", function () {",
 											"    pm.response.to.have.status(201);",
 											"});",
+											"",
+											"// O 201 sai também quando a transação é negada: o resultado vem no corpo (V1 e V2).",
+											"// Aprovado: status \"PENDENTE\" e message \"Pagamento registrado mas não capturado\"",
+											"// (o link nasce PENDENTE e vira PAGO depois, em segundo plano).",
+											"// Negado: status \"DECLINED\" e a mensagem da adquirente ou do simulador (\"Transação negada ...\").",
+											"pm.test(\"Pagamento com cartão de crédito - Cenário de Sucesso #1 - Transação aprovada no corpo\", function () {",
+											"    const responseBody = pm.response.json();",
+											"    const message = String(responseBody.message || '');",
+											"",
+											"    pm.expect(responseBody.status, 'transação negada: ' + message).to.not.equal('DECLINED');",
+											"    pm.expect(message, 'mensagem de transação negada').to.not.match(/negad|recusad/i);",
+											"    pm.expect(responseBody.status, 'status da transação').to.equal('PENDENTE');",
+											"});",
+											"",
+											"// Guarda o link pago no cartão: o \"Comprovante em PDF\" usa este id.",
+											"const cardBody = pm.response.json();",
+											"if (cardBody && cardBody.idPaymentLink) {",
+											"    pm.environment.set('CARD_PAYMENT_LINK_ID', cardBody.idPaymentLink);",
+											"} else {",
+											"    pm.environment.unset('CARD_PAYMENT_LINK_ID');",
+											"}",
+											"// Zera o contador de tentativas do \"Comprovante em PDF\" (caso uma execução anterior tenha parado no meio).",
+											"pm.environment.unset('RECEIPT_PDF_ATTEMPT');",
 											""
 										],
 										"type": "text/javascript",
@@ -3325,6 +3389,388 @@
 										"payment",
 										"credit-card",
 										"pay"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Pix QR Code",
+					"item": [
+						{
+							"name": "Pix QR Code",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Valor diferente de R$ 100,00: no simulador da V2 o Pix de 10000 centavos é pago sozinho,",
+											"// e este link precisa continuar PENDENTE para ser cancelado no fim da pasta.",
+											"pm.test(\"Pix QR Code - Cenário de Sucesso #1 - Retorna o QR Code e salva PIX_PAYMENT_LINK_ID\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+											"    pm.response.to.be.json;",
+											"    const responseBody = pm.response.json();",
+											"",
+											"    pm.expect(responseBody).to.have.property('errors');",
+											"    pm.expect(responseBody.errors).to.be.an('array');",
+											"    pm.expect(responseBody.errors).to.have.lengthOf(0); // Garante que não haja erros",
+											"",
+											"    pm.expect(responseBody).to.have.property('idPaymentLink');",
+											"    pm.expect(responseBody.idPaymentLink).to.be.a('string');",
+											"",
+											"    pm.expect(responseBody).to.have.property('pixQrCode');",
+											"    pm.expect(responseBody.pixQrCode).to.have.property('emv');",
+											"    pm.expect(responseBody.pixQrCode.emv).to.be.a('string');",
+											"",
+											"    // O \"Cancelar cobrança\" cancela este link no fim.",
+											"    pm.environment.set('PIX_PAYMENT_LINK_ID', responseBody.idPaymentLink);",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{TOKEN}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"paymentLink\": {\n        \"expirationDate\": \"{{EXPIRATION_DATE}}\",\n        \"valueLiquid\": 15050,\n        \"orders\": [\n            {\n                \"orderIds\": [\n                    \"PED-1024\"\n                ],\n                \"type\": \"PROTOCOLO\",\n                \"description\": \"Teste da collection\"\n            }\n        ]\n    }\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/v1/payment/pix-qrcode/generate",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"payment",
+										"pix-qrcode",
+										"generate"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Pix QR Code - Cenário de Falha #1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Pix QR Code - Cenário de Falha #1 - Corpo vazio retorna 400\", function () {",
+											"    pm.response.to.have.status(400);",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{TOKEN}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/v1/payment/pix-qrcode/generate",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"payment",
+										"pix-qrcode",
+										"generate"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Comprovante em PDF",
+					"item": [
+						{
+							"name": "Comprovante em PDF",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"// O link do cartão vira PAGO em segundo plano (no simulador da V2, ~5 s depois do",
+											"// pagamento; PAYMENT_SIMULATOR_DELAY_MS). Espera 2 s antes de cada tentativa.",
+											"setTimeout(function () {}, 2000);",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Usa o link pago no \"Pagamento com cartão de crédito\" (CARD_PAYMENT_LINK_ID).",
+											"// Enquanto o link não vira PAGO, a API responde 400 \"Link de pagamento não encontra-se como pago\".",
+											"// Nesse caso repete esta mesma requisição (até MAX_ATTEMPTS vezes, 2 s entre elas) sem registrar falha;",
+											"// ao receber outra resposta ou esgotar as tentativas, zera o contador e faz a verificação normal.",
+											"const MAX_ATTEMPTS = 8;",
+											"const ATTEMPT_KEY = 'RECEIPT_PDF_ATTEMPT';",
+											"const NOT_PAID_MESSAGE = 'Link de pagamento não encontra-se como pago';",
+											"",
+											"const attempt = Number(pm.environment.get(ATTEMPT_KEY) || 0) + 1;",
+											"let receiptBody = null;",
+											"try {",
+											"    receiptBody = pm.response.json();",
+											"} catch (e) {",
+											"    receiptBody = null;",
+											"}",
+											"const receiptMessages = receiptBody && receiptBody.message ? [].concat(receiptBody.message) : [];",
+											"const notPaidYet = pm.response.code === 400 && receiptMessages.includes(NOT_PAID_MESSAGE);",
+											"",
+											"if (notPaidYet && attempt < MAX_ATTEMPTS) {",
+											"    pm.environment.set(ATTEMPT_KEY, String(attempt));",
+											"    console.log('Comprovante em PDF: link ainda não pago, tentativa ' + attempt + ' de ' + MAX_ATTEMPTS);",
+											"    // pm.execution.setNextRequest só existe a partir do Newman 6.1 (sandbox 4.4); o Newman 6.0",
+											"    // instalado aqui só tem o postman.setNextRequest, que também vale no app do Postman.",
+											"    if (pm.execution && typeof pm.execution.setNextRequest === 'function') {",
+											"        pm.execution.setNextRequest(pm.info.requestName);",
+											"    } else {",
+											"        postman.setNextRequest(pm.info.requestName);",
+											"    }",
+											"} else {",
+											"    pm.environment.unset(ATTEMPT_KEY);",
+											"    pm.test(\"Comprovante em PDF - Cenário de Sucesso #1 - Retorna urlPdf\", function () {",
+											"        pm.response.to.have.status(200);",
+											"        pm.response.to.be.json;",
+											"        const responseBody = pm.response.json();",
+											"",
+											"        pm.expect(responseBody).to.have.property('urlPdf');",
+											"        pm.expect(responseBody.urlPdf).to.be.a('string');",
+											"    });",
+											"}",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{TOKEN}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/v1/payment-link/receipt-pdf/{{CARD_PAYMENT_LINK_ID}}",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"payment-link",
+										"receipt-pdf",
+										"{{CARD_PAYMENT_LINK_ID}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Comprovante em PDF - Cenário de Falha #1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Comprovante em PDF - Cenário de Falha #1 - ID inválido retorna 4xx\", function () {",
+											"    pm.expect(pm.response.code).to.be.within(400, 499);",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{TOKEN}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/v1/payment-link/receipt-pdf/id-invalido",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"payment-link",
+										"receipt-pdf",
+										"id-invalido"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Cancelar cobrança",
+					"item": [
+						{
+							"name": "Cancelar cobrança",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"// Cancela o link gerado no \"Pix QR Code\" (PIX_PAYMENT_LINK_ID), ainda PENDENTE.",
+											"pm.test(\"Cancelar cobrança - Cenário de Sucesso #1 - Cancela o link do Pix QR Code\", function () {",
+											"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+											"    pm.response.to.be.json;",
+											"    const responseBody = pm.response.json();",
+											"",
+											"    pm.expect(responseBody).to.have.property('message');",
+											"    pm.expect(responseBody.message).to.be.a('string');",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{TOKEN}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/v1/payment-link/cancel/{{PIX_PAYMENT_LINK_ID}}",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"payment-link",
+										"cancel",
+										"{{PIX_PAYMENT_LINK_ID}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cancelar cobrança - Cenário de Falha #1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Cancelar cobrança - Cenário de Falha #1 - Link inexistente retorna 4xx\", function () {",
+											"    pm.expect(pm.response.code).to.be.within(400, 499);",
+											"});",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{TOKEN}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/v1/payment-link/cancel/00000000-0000-0000-0000-000000000000",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"v1",
+										"payment-link",
+										"cancel",
+										"00000000-0000-0000-0000-000000000000"
 									]
 								}
 							},
