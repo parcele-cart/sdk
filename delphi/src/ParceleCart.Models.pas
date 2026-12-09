@@ -84,12 +84,24 @@ const
   { CreditCardChargeRequestPaymentPaymentMethod: }
   CreditCardChargeRequestPaymentPaymentMethod_CREDIT_CARD = 'CREDIT_CARD';
 
+  { CreditCardChargeRequestPaymentFeePayer: Opcional. Quem paga a taxa do cartao nesta cobranca: `CUSTOMER` (repassa: o cartao e cobrado com a taxa por cima e o estabelecimento recebe o valor do servico) ou `ESTABLISHMENT` (absorve: o cartao e cobrado no valor do servico e o estabelecimento recebe descontada a taxa). Com o campo, `paymentLink.valueBrute` e o valor do servico. **Sem o campo**, vale o calculo de sempre: `valueBrute` e o valor cobrado no cartao, a cobranca nasce com `valueBrute` menos a taxa da parcela e o pagador paga a taxa. }
+  CreditCardChargeRequestPaymentFeePayer_CUSTOMER = 'CUSTOMER';
+  CreditCardChargeRequestPaymentFeePayer_ESTABLISHMENT = 'ESTABLISHMENT';
+
   { CreditCardChargeResultStatus: Status da cobranca. }
   CreditCardChargeResultStatus_PENDENTE = 'PENDENTE';
   CreditCardChargeResultStatus_PROCESSANDO = 'PROCESSANDO';
   CreditCardChargeResultStatus_PAGO = 'PAGO';
   CreditCardChargeResultStatus_CANCELADO = 'CANCELADO';
   CreditCardChargeResultStatus_ESTORNADO = 'ESTORNADO';
+
+  { CreditCardChargeResultFeePayer: So quando o pedido trouxe `payment.feePayer`: quem pagou a taxa nesta cobranca. }
+  CreditCardChargeResultFeePayer_CUSTOMER = 'CUSTOMER';
+  CreditCardChargeResultFeePayer_ESTABLISHMENT = 'ESTABLISHMENT';
+
+  { FeeSimulationRequestFeePayer: Opcional. Quem paga a taxa do cartao de credito na simulacao: `CUSTOMER` (repassa: `total_amount` com a taxa por cima do valor) ou `ESTABLISHMENT` (absorve: `total_amount` igual ao valor). **Sem o campo**, a simulacao repassa, como sempre (o mesmo que `CUSTOMER`). }
+  FeeSimulationRequestFeePayer_CUSTOMER = 'CUSTOMER';
+  FeeSimulationRequestFeePayer_ESTABLISHMENT = 'ESTABLISHMENT';
 
   { ListPaymentLinksParamsOrderField: }
   ListPaymentLinksParamsOrderField_id = 'id';
@@ -634,6 +646,8 @@ type
     paymentMethod: string;
     /// <summary>Numero de parcelas. Obrigatorio. Padrao da API: 18 (o SDK nao preenche).</summary>
     installment: Integer;
+    /// <summary>Opcional. Quem paga a taxa do cartao nesta cobranca: `CUSTOMER` (repassa: o cartao e cobrado com a taxa por cima e o estabelecimento recebe o valor do servico) ou `ESTABLISHMENT` (absorve: o cartao e cobrado no valor do servico e o estabelecimento recebe descontada a taxa). Com o campo, `paymentLink.valueBrute` e o valor do servico. **Sem o campo**, vale o calculo de sempre: `valueBrute` e o valor cobrado no cartao, a cobranca nasce com `valueBrute` menos a taxa da parcela e o pagador paga a taxa. Valores em CreditCardChargeRequestPaymentFeePayer_*.</summary>
+    feePayer: string;
   end;
 
   /// <summary>Objeto CreditCardChargeRequestPaymentLink da API.</summary>
@@ -665,6 +679,8 @@ type
     status: string;
     /// <summary>Mensagem amigavel de status.</summary>
     message: string;
+    /// <summary>So quando o pedido trouxe `payment.feePayer`: quem pagou a taxa nesta cobranca. Valores em CreditCardChargeResultFeePayer_*.</summary>
+    feePayer: string;
   end;
 
   /// <summary>Objeto OrderUpsertRequest da API.</summary>
@@ -799,6 +815,8 @@ type
     value: Integer;
     /// <summary>Formato dos valores na resposta: `PRICE` (reais) ou `CENTS` (centavos). Valores em TypeOut_*. Obrigatorio.</summary>
     typeOut: string;
+    /// <summary>Opcional. Quem paga a taxa do cartao de credito na simulacao: `CUSTOMER` (repassa: `total_amount` com a taxa por cima do valor) ou `ESTABLISHMENT` (absorve: `total_amount` igual ao valor). **Sem o campo**, a simulacao repassa, como sempre (o mesmo que `CUSTOMER`). Valores em FeeSimulationRequestFeePayer_*.</summary>
+    feePayer: string;
   end;
 
   /// <summary>Objeto FeeSimulationCondition da API.</summary>
@@ -2867,6 +2885,7 @@ begin
   try
     JsonPutString(Result, 'paymentMethod', AValue.paymentMethod);
     JsonPutInteger(Result, 'installment', True, AValue.installment);
+    JsonPutString(Result, 'feePayer', AValue.feePayer);
   except
     Result.Free;
     raise;
@@ -2881,6 +2900,7 @@ begin
     Exit;
   Result.paymentMethod := JsonGetString(AJson, 'paymentMethod');
   JsonGetInteger(AJson, 'installment', Result.installment);
+  Result.feePayer := JsonGetString(AJson, 'feePayer');
 end;
 
 { TCreditCardChargeRequestPaymentLink }
@@ -2966,6 +2986,7 @@ begin
     JsonPutString(Result, 'idPaymentLink', AValue.idPaymentLink);
     JsonPutString(Result, 'status', AValue.status);
     JsonPutString(Result, 'message', AValue.message);
+    JsonPutString(Result, 'feePayer', AValue.feePayer);
   except
     Result.Free;
     raise;
@@ -2981,6 +3002,7 @@ begin
   Result.idPaymentLink := JsonGetString(AJson, 'idPaymentLink');
   Result.status := JsonGetString(AJson, 'status');
   Result.message := JsonGetString(AJson, 'message');
+  Result.feePayer := JsonGetString(AJson, 'feePayer');
 end;
 
 { TOrderUpsertRequest }
@@ -3301,6 +3323,7 @@ begin
   try
     JsonPutInteger(Result, 'value', AValue.HasValue, AValue.value);
     JsonPutString(Result, 'typeOut', AValue.typeOut);
+    JsonPutString(Result, 'feePayer', AValue.feePayer);
   except
     Result.Free;
     raise;
@@ -3315,6 +3338,7 @@ begin
     Exit;
   Result.HasValue := JsonGetInteger(AJson, 'value', Result.value);
   Result.typeOut := JsonGetString(AJson, 'typeOut');
+  Result.feePayer := JsonGetString(AJson, 'feePayer');
 end;
 
 { TFeeSimulationCondition }

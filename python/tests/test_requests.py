@@ -5,7 +5,7 @@ from typing import Any, Callable, List
 
 import pytest
 
-from support import BASE, LOGIN, FakeTransport, fixture, json_response, make_client
+from support import BASE, LOGIN, FakeTransport, card_request, fixture, json_response, make_client
 
 
 def test_u13_query_params_keep_api_names_and_drop_empty_values() -> None:
@@ -191,3 +191,29 @@ def test_u17_wrong_path_param_type_is_refused() -> None:
     with pytest.raises(TypeError):
         make_client(transport).receivables.get_monthly(2026.0, 9)
     assert transport.calls == []
+
+
+def test_u15_fee_payer_is_optional_sent_as_given_and_left_out_without_it() -> None:
+    paid = dict(fixture("credit-card-pay"), feePayer="ESTABLISHMENT")
+    transport = FakeTransport(
+        [
+            json_response(200, LOGIN),
+            json_response(200, paid),
+            json_response(200, fixture("credit-card-pay")),
+            json_response(200, {}),
+            json_response(200, {}),
+        ]
+    )
+    parcelecart = make_client(transport)
+    request = card_request()
+    request["payment"] = dict(request["payment"], feePayer="ESTABLISHMENT")
+    result = parcelecart.charges.pay_with_credit_card(request)
+    parcelecart.charges.pay_with_credit_card(card_request())
+    parcelecart.simulator.consult_payment_fees({"value": 10000, "typeOut": "CENTS", "feePayer": "CUSTOMER"})
+    parcelecart.simulator.consult_payment_fees({"value": 10000, "typeOut": "CENTS"})
+
+    assert result["feePayer"] == "ESTABLISHMENT"
+    assert transport.calls[1].body["payment"]["feePayer"] == "ESTABLISHMENT"
+    assert "feePayer" not in transport.calls[2].body["payment"]
+    assert transport.calls[3].body == {"value": 10000, "typeOut": "CENTS", "feePayer": "CUSTOMER"}
+    assert "feePayer" not in transport.calls[4].body

@@ -2,9 +2,11 @@
 package br.com.parcelecart.sdk.model;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 import java.util.Objects;
 
@@ -22,11 +24,85 @@ import java.util.Objects;
         setterVisibility = JsonAutoDetect.Visibility.NONE)
 public class FeeSimulationRequest {
 
+    /**
+     * Opcional. Quem paga a taxa do cartão de crédito na simulação: {@code CUSTOMER} (repassa: {@code total_amount} com a taxa por cima do valor) ou {@code ESTABLISHMENT} (absorve: {@code total_amount} igual ao valor). Sem o campo, a simulação repassa, como sempre (o mesmo que {@code CUSTOMER}).
+     *
+     * <p>Valores que esta versão do SDK ainda não conhece chegam como {@link #UNKNOWN}.
+     */
+    public enum FeePayer implements ApiEnum {
+        /**
+         * Valor <code>"CUSTOMER"</code> na API.
+         */
+        CUSTOMER("CUSTOMER"),
+
+        /**
+         * Valor <code>"ESTABLISHMENT"</code> na API.
+         */
+        ESTABLISHMENT("ESTABLISHMENT"),
+
+        /**
+         * Valor que esta versão do SDK não conhece (a API pode ter criado um valor novo).
+         * Só aparece em respostas: o SDK recusa enviá-lo numa requisição, antes de chamar a API.
+         */
+        UNKNOWN(null);
+
+        private final String value;
+
+        FeePayer(String value) {
+            this.value = value;
+        }
+
+        /**
+         * Devolve o texto exato usado pela API.
+         *
+         * @return o valor na API, ou {@code null} para {@link #UNKNOWN}
+         */
+        @Override
+        @JsonValue
+        public String getValue() {
+            return value;
+        }
+
+        /**
+         * Converte o texto da API no valor do enum. Texto desconhecido vira {@link #UNKNOWN}, para a
+         * resposta continuar legível quando a API ganhar valores novos.
+         *
+         * @param value texto recebido da API
+         * @return o valor correspondente, {@link #UNKNOWN} se o texto não for conhecido, ou {@code null} se
+         *     {@code value} for {@code null}
+         */
+        @JsonCreator
+        public static FeePayer fromValue(String value) {
+            if (value == null) {
+                return null;
+            }
+            for (FeePayer candidate : values()) {
+                if (value.equals(candidate.value)) {
+                    return candidate;
+                }
+            }
+            return UNKNOWN;
+        }
+
+        /**
+         * Devolve o texto usado pela API (ou {@code UNKNOWN} para {@link #UNKNOWN}).
+         *
+         * @return o texto do valor
+         */
+        @Override
+        public String toString() {
+            return value != null ? value : name();
+        }
+    }
+
     @JsonProperty("value")
     private Integer value;
 
     @JsonProperty("typeOut")
     private TypeOut typeOut;
+
+    @JsonProperty("feePayer")
+    private FeePayer feePayer;
 
     /**
      * Cria um {@code FeeSimulationRequest} vazio; preencha com os setters.
@@ -98,6 +174,35 @@ public class FeeSimulationRequest {
     }
 
     /**
+     * Devolve o campo {@code feePayer}: opcional. Quem paga a taxa do cartão de crédito na simulação: {@code CUSTOMER} (repassa: {@code total_amount} com a taxa por cima do valor) ou {@code ESTABLISHMENT} (absorve: {@code total_amount} igual ao valor). Sem o campo, a simulação repassa, como sempre (o mesmo que {@code CUSTOMER}).
+     *
+     * @return o valor de {@code feePayer}, ou {@code null} se ausente
+     */
+    public FeePayer getFeePayer() {
+        return feePayer;
+    }
+
+    /**
+     * Define o campo {@code feePayer}: opcional. Quem paga a taxa do cartão de crédito na simulação: {@code CUSTOMER} (repassa: {@code total_amount} com a taxa por cima do valor) ou {@code ESTABLISHMENT} (absorve: {@code total_amount} igual ao valor). Sem o campo, a simulação repassa, como sempre (o mesmo que {@code CUSTOMER}).
+     *
+     * @param feePayer o novo valor de {@code feePayer}
+     */
+    public void setFeePayer(FeePayer feePayer) {
+        this.feePayer = feePayer;
+    }
+
+    /**
+     * Define o campo {@code feePayer} e devolve este objeto, para encadear chamadas.
+     *
+     * @param feePayer o novo valor de {@code feePayer}
+     * @return este objeto
+     */
+    public FeeSimulationRequest feePayer(FeePayer feePayer) {
+        this.feePayer = feePayer;
+        return this;
+    }
+
+    /**
      * Compara campo a campo com outro objeto da mesma classe.
      *
      * @param o o outro objeto
@@ -113,7 +218,8 @@ public class FeeSimulationRequest {
         }
         FeeSimulationRequest other = (FeeSimulationRequest) o;
         return Objects.equals(value, other.value)
-                && Objects.equals(typeOut, other.typeOut);
+                && Objects.equals(typeOut, other.typeOut)
+                && Objects.equals(feePayer, other.feePayer);
     }
 
     /**
@@ -123,7 +229,7 @@ public class FeeSimulationRequest {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(value, typeOut);
+        return Objects.hash(value, typeOut, feePayer);
     }
 
     /**
@@ -136,6 +242,7 @@ public class FeeSimulationRequest {
         return "FeeSimulationRequest{"
                 + "value=" + value
                 + ", typeOut=" + typeOut
+                + ", feePayer=" + feePayer
                 + "}";
     }
 }

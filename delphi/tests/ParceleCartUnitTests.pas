@@ -64,6 +64,7 @@ type
     procedure U14_RecebiveisComNumero;
     procedure U15_OrdersUpsertEnviaJsonEAceitaCorpoVazio;
     procedure U15_CorpoSoComEspacosContaComoVazio;
+    procedure U15_FeePayerOpcionalVaiComoVeio;
     procedure U16_CartaoESegredoNaoAparecemNoErro;
     procedure U16_TokenNaoApareceNoErro;
     procedure U16_NuncaSegueRedirecionamento;
@@ -689,6 +690,39 @@ begin
   CheckEquals('{"idTypeAllocated":"link-1","typeAllocated":"PAYMENTS",' +
     '"orders":[{"orderIds":["PEDIDO-1"],"description":"Pedido de teste"}]}', FTransport.Call(1).Body);
   CheckEquals('application/json', ParceleCartFindHeader(FTransport.Call(1).Headers, 'Content-Type'));
+end;
+
+procedure TParceleCartUnitTests.U15_FeePayerOpcionalVaiComoVeio;
+var
+  Card: TCreditCardChargeRequest;
+  Charge: TCreditCardChargeResult;
+  Simulation: TFeeSimulationRequest;
+begin
+  FTransport.RespondFixture(200, 'auth-login');
+  FTransport.Respond(201, '{"idPaymentLink":"link-1","status":"PAGO","feePayer":"ESTABLISHMENT"}');
+  FTransport.RespondFixture(201, 'credit-card-pay');
+  FTransport.Respond(200, '{}');
+  FTransport.Respond(200, '{}');
+  Card := CardRequest;
+  Card.payment.feePayer := CreditCardChargeRequestPaymentFeePayer_ESTABLISHMENT;
+  Simulation := NewFeeSimulationRequest;
+  Simulation.HasValue := True;
+  Simulation.value := 10000;
+  Simulation.typeOut := TypeOut_CENTS;
+  Simulation.feePayer := FeeSimulationRequestFeePayer_CUSTOMER;
+
+  Charge := Sdk.Charges.PayWithCreditCard(Card);
+  Sdk.Charges.PayWithCreditCard(CardRequest);
+  Sdk.Simulator.ConsultPaymentFees(Simulation);
+  Simulation.feePayer := '';
+  Sdk.Simulator.ConsultPaymentFees(Simulation);
+
+  CheckEquals(CreditCardChargeResultFeePayer_ESTABLISHMENT, Charge.feePayer);
+  Check(Pos('"payment":{"paymentMethod":"CREDIT_CARD","installment":1,"feePayer":"ESTABLISHMENT"}',
+    FTransport.Call(1).Body) > 0, 'feePayer deveria ir no pagamento');
+  Check(Pos('feePayer', FTransport.Call(2).Body) = 0, 'sem feePayer, o campo fica de fora');
+  CheckEquals('{"value":10000,"typeOut":"CENTS","feePayer":"CUSTOMER"}', FTransport.Call(3).Body);
+  CheckEquals('{"value":10000,"typeOut":"CENTS"}', FTransport.Call(4).Body);
 end;
 
 procedure TParceleCartUnitTests.U16_CartaoESegredoNaoAparecemNoErro;

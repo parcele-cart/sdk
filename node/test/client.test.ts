@@ -371,6 +371,31 @@ describe('montagem das requisições', () => {
     expect(calls[1]!.body).toBeUndefined();
     expect(calls[1]!.headers['Content-Type']).toBeUndefined();
   });
+
+  it('U15 feePayer é opcional: vai como veio e, sem ele, fica de fora', async () => {
+    const { fetch, calls } = fakeFetch([
+      json(200, login),
+      json(200, { ...fixture('credit-card-pay'), feePayer: 'ESTABLISHMENT' }),
+      json(200, fixture('credit-card-pay')),
+      json(200, {}),
+      json(200, {}),
+    ]);
+    const parcelecart = client(fetch);
+    const request = cardRequest();
+    const result = await parcelecart.charges.payWithCreditCard({
+      ...request,
+      payment: { ...request.payment, feePayer: 'ESTABLISHMENT' },
+    });
+    await parcelecart.charges.payWithCreditCard(cardRequest());
+    await parcelecart.simulator.consultPaymentFees({ value: 10000, typeOut: 'CENTS', feePayer: 'CUSTOMER' });
+    await parcelecart.simulator.consultPaymentFees({ value: 10000, typeOut: 'CENTS' });
+
+    expect(result.feePayer).toBe('ESTABLISHMENT');
+    expect(calls[1]!.body.payment).toEqual({ paymentMethod: 'CREDIT_CARD', installment: 1, feePayer: 'ESTABLISHMENT' });
+    expect(calls[2]!.body.payment).not.toHaveProperty('feePayer');
+    expect(calls[3]!.body).toEqual({ value: 10000, typeOut: 'CENTS', feePayer: 'CUSTOMER' });
+    expect(calls[4]!.body).not.toHaveProperty('feePayer');
+  });
 });
 
 describe('segurança do transporte', () => {

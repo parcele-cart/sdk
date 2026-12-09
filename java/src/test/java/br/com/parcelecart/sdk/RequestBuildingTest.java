@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import br.com.parcelecart.sdk.model.Brand;
 import br.com.parcelecart.sdk.model.CreditCardChargeRequest;
 import br.com.parcelecart.sdk.model.CreditCardChargeRequestPayment;
+import br.com.parcelecart.sdk.model.CreditCardChargeResult;
 import br.com.parcelecart.sdk.model.FeeSimulationRequest;
 import br.com.parcelecart.sdk.model.LinkMethod;
 import br.com.parcelecart.sdk.model.DateType;
@@ -226,5 +227,33 @@ class RequestBuildingTest {
         assertEquals(TestSupport.json("{\"idTypeAllocated\":\"link-1\",\"typeAllocated\":\"PAYMENTS\","
                 + "\"orders\":[{\"orderIds\":[\"PEDIDO-1\"],\"description\":\"Pedido de teste\"}]}"),
                 TestSupport.json(call.body));
+    }
+
+    @Test
+    @DisplayName("U15 feePayer é opcional: vai como veio e, sem ele, fica de fora")
+    void feePayerIsOptional() {
+        api.withLogin()
+                .on("POST /v1/payment/credit-card/pay",
+                        json(201, "{\"idPaymentLink\":\"link-1\",\"status\":\"PAGO\",\"feePayer\":\"ESTABLISHMENT\"}"),
+                        json(201, "{\"idPaymentLink\":\"link-2\",\"status\":\"PAGO\"}"))
+                .on("POST /v1/simulator/consult-payment-fees", json(200, "{}"), json(200, "{}"));
+        ParceleCart parcelecart = TestSupport.client(api);
+        CreditCardChargeRequest withFeePayer = TestSupport.cardRequest();
+        withFeePayer.getPayment().feePayer(CreditCardChargeRequestPayment.FeePayer.ESTABLISHMENT);
+
+        CreditCardChargeResult result = parcelecart.charges().payWithCreditCard(withFeePayer);
+        parcelecart.charges().payWithCreditCard(TestSupport.cardRequest());
+        parcelecart.simulator().consultPaymentFees(new FeeSimulationRequest().value(10000).typeOut(TypeOut.CENTS)
+                .feePayer(FeeSimulationRequest.FeePayer.CUSTOMER));
+        parcelecart.simulator().consultPaymentFees(new FeeSimulationRequest().value(10000).typeOut(TypeOut.CENTS));
+
+        assertEquals(CreditCardChargeResult.FeePayer.ESTABLISHMENT, result.getFeePayer());
+        List<FakeApi.Recorded> cards = api.requests("POST /v1/payment/credit-card/pay");
+        assertEquals("ESTABLISHMENT", TestSupport.json(cards.get(0).body).get("payment").get("feePayer").asText());
+        assertFalse(TestSupport.json(cards.get(1).body).get("payment").has("feePayer"));
+        List<FakeApi.Recorded> simulations = api.requests("POST /v1/simulator/consult-payment-fees");
+        assertEquals(TestSupport.json("{\"value\":10000,\"typeOut\":\"CENTS\",\"feePayer\":\"CUSTOMER\"}"),
+                TestSupport.json(simulations.get(0).body));
+        assertFalse(TestSupport.json(simulations.get(1).body).has("feePayer"));
     }
 }

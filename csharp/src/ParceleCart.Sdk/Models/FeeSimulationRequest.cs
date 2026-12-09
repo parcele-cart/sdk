@@ -24,5 +24,11 @@ namespace ParceleCart.Sdk
         /// </summary>
         [JsonProperty("typeOut")]
         public TypeOut TypeOut { get; set; }
+
+        /// <summary>
+        /// Opcional. Quem paga a taxa do cartão de crédito na simulação: <c>CUSTOMER</c> (repassa: <c>total_amount</c> com a taxa por cima do valor) ou <c>ESTABLISHMENT</c> (absorve: <c>total_amount</c> igual ao valor). Sem o campo, a simulação repassa, como sempre (o mesmo que <c>CUSTOMER</c>).
+        /// </summary>
+        [JsonProperty("feePayer")]
+        public FeeSimulationRequestFeePayer? FeePayer { get; set; }
     }
 }

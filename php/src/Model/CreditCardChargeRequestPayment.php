@@ -15,7 +15,8 @@ use ParceleCart\Sdk\ModelInterface;
  *
  * @phpstan-type CreditCardChargeRequestPaymentArray array{
  *     paymentMethod: CreditCardChargeRequestPaymentPaymentMethod::*,
- *     installment: int
+ *     installment: int,
+ *     feePayer?: CreditCardChargeRequestPaymentFeePayer::*|null
  * }
  */
 final class CreditCardChargeRequestPayment implements ModelInterface
@@ -36,6 +37,20 @@ final class CreditCardChargeRequestPayment implements ModelInterface
     public ?int $installment = null;
 
     /**
+     * Opcional. Quem paga a taxa do cartão nesta cobrança: `CUSTOMER` (repassa: o cartão é
+     * cobrado com a taxa por cima e o estabelecimento recebe o valor do serviço) ou
+     * `ESTABLISHMENT` (absorve: o cartão é cobrado no valor do serviço e o estabelecimento
+     * recebe descontada a taxa). Com o campo, `paymentLink.valueBrute` é o valor do serviço.
+     * **Sem o campo**, vale o cálculo de sempre: `valueBrute` é o valor cobrado no cartão, a
+     * cobrança nasce com `valueBrute` menos a taxa da parcela e o pagador paga a taxa.
+     *
+     * Valores em {@see CreditCardChargeRequestPaymentFeePayer}.
+     *
+     * @var CreditCardChargeRequestPaymentFeePayer::*|null
+     */
+    public ?string $feePayer = null;
+
+    /**
      * Monta o objeto a partir de um array no formato da API (por exemplo, o JSON da
      * resposta já decodificado). Campos desconhecidos são ignorados.
      *
@@ -49,6 +64,9 @@ final class CreditCardChargeRequestPayment implements ModelInterface
         $value = ModelData::string($data, 'paymentMethod');
         $model->paymentMethod = $value;
         $model->installment = ModelData::int($data, 'installment');
+        /** @var CreditCardChargeRequestPaymentFeePayer::*|null $value */
+        $value = ModelData::string($data, 'feePayer');
+        $model->feePayer = $value;
         return $model;
     }
 
@@ -62,6 +80,7 @@ final class CreditCardChargeRequestPayment implements ModelInterface
         return ModelData::withoutNulls([
             'paymentMethod' => $this->paymentMethod,
             'installment' => $this->installment,
+            'feePayer' => $this->feePayer,
         ]);
     }
 

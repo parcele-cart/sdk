@@ -15,7 +15,8 @@ use ParceleCart\Sdk\ModelInterface;
  *
  * @phpstan-type FeeSimulationRequestArray array{
  *     value?: int|null,
- *     typeOut: TypeOut::*
+ *     typeOut: TypeOut::*,
+ *     feePayer?: FeeSimulationRequestFeePayer::*|null
  * }
  */
 final class FeeSimulationRequest implements ModelInterface
@@ -35,6 +36,18 @@ final class FeeSimulationRequest implements ModelInterface
     public ?string $typeOut = null;
 
     /**
+     * Opcional. Quem paga a taxa do cartão de crédito na simulação: `CUSTOMER` (repassa:
+     * `total_amount` com a taxa por cima do valor) ou `ESTABLISHMENT` (absorve: `total_amount`
+     * igual ao valor). **Sem o campo**, a simulação repassa, como sempre (o mesmo que
+     * `CUSTOMER`).
+     *
+     * Valores em {@see FeeSimulationRequestFeePayer}.
+     *
+     * @var FeeSimulationRequestFeePayer::*|null
+     */
+    public ?string $feePayer = null;
+
+    /**
      * Monta o objeto a partir de um array no formato da API (por exemplo, o JSON da
      * resposta já decodificado). Campos desconhecidos são ignorados.
      *
@@ -48,6 +61,9 @@ final class FeeSimulationRequest implements ModelInterface
         /** @var TypeOut::*|null $value */
         $value = ModelData::string($data, 'typeOut');
         $model->typeOut = $value;
+        /** @var FeeSimulationRequestFeePayer::*|null $value */
+        $value = ModelData::string($data, 'feePayer');
+        $model->feePayer = $value;
         return $model;
     }
 
@@ -61,6 +77,7 @@ final class FeeSimulationRequest implements ModelInterface
         return ModelData::withoutNulls([
             'value' => $this->value,
             'typeOut' => $this->typeOut,
+            'feePayer' => $this->feePayer,
         ]);
     }
 

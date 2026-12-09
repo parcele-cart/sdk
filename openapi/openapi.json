@@ -2730,6 +2730,14 @@
                 "format": "int32",
                 "default": 18,
                 "description": "Número de parcelas."
+              },
+              "feePayer": {
+                "type": "string",
+                "enum": [
+                  "CUSTOMER",
+                  "ESTABLISHMENT"
+                ],
+                "description": "Opcional. Quem paga a taxa do cartão nesta cobrança: `CUSTOMER` (repassa: o cartão é cobrado com a taxa por cima e o estabelecimento recebe o valor do serviço) ou `ESTABLISHMENT` (absorve: o cartão é cobrado no valor do serviço e o estabelecimento recebe descontada a taxa). Com o campo, `paymentLink.valueBrute` é o valor do serviço. **Sem o campo**, vale o cálculo de sempre: `valueBrute` é o valor cobrado no cartão, a cobrança nasce com `valueBrute` menos a taxa da parcela e o pagador paga a taxa."
               }
             }
           },
@@ -2783,6 +2791,14 @@
           "message": {
             "type": "string",
             "description": "Mensagem amigável de status."
+          },
+          "feePayer": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER",
+              "ESTABLISHMENT"
+            ],
+            "description": "Só quando o pedido trouxe `payment.feePayer`: quem pagou a taxa nesta cobrança."
           }
         }
       },
@@ -3022,6 +3038,14 @@
           },
           "typeOut": {
             "$ref": "#/components/schemas/TypeOut"
+          },
+          "feePayer": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER",
+              "ESTABLISHMENT"
+            ],
+            "description": "Opcional. Quem paga a taxa do cartão de crédito na simulação: `CUSTOMER` (repassa: `total_amount` com a taxa por cima do valor) ou `ESTABLISHMENT` (absorve: `total_amount` igual ao valor). **Sem o campo**, a simulação repassa, como sempre (o mesmo que `CUSTOMER`)."
           }
         }
       },
