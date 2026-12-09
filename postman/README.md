@@ -4,13 +4,15 @@ Esta pasta traz a collection **SATURNO REST API - Tests**, vinda do repositório
 
 A collection cobre, com cenários de sucesso e de falha:
 
-- Autenticação: login e renovação do token.
+- Autenticação: login, renovação do token e uma chamada sem token (lista vendas sem o header `Authorization` e espera recusa de 400 a 403, nunca 2xx).
 - Simulador de taxas.
 - Links de pagamento: criação, listagem e detalhes.
 - Pedidos.
 - Recebíveis do dia e do mês.
 - Vendas: listagem e detalhes.
-- Cobranças avulsas: Bolepix e cartão de crédito.
+- Cobranças avulsas: Bolepix, cartão de crédito, Pix QR Code, comprovante em PDF e cancelamento.
+
+Na pasta de cobranças avulsas, o Pix QR Code gera um link (`PIX_PAYMENT_LINK_ID`) que o "Cancelar cobrança" cancela no fim. O "Comprovante em PDF" usa o link pago no cartão de crédito (`CARD_PAYMENT_LINK_ID`).
 
 A pasta não traz tokens nem segredos. As credenciais e os dados de cliente e cartão são passados na hora de rodar (variáveis de ambiente ou argumentos) ou ficam num arquivo local fora do git. Os testes rodam por padrão no SANDBOX.
 
@@ -46,6 +48,8 @@ As variáveis podem vir de três lugares, nesta ordem de prioridade:
 | `TOKEN` | não | Token de acesso. | Deixe vazio: o teste de login preenche durante a execução. |
 | `ID_PAYMENT_LINK` | não | ID de um link de pagamento. | Deixe vazio: o teste de criação de link preenche. |
 | `ID_SALE` | não | ID de uma venda. | Deixe vazio: o teste de listagem de vendas preenche. |
+| `PIX_PAYMENT_LINK_ID` | não | ID do link gerado pelo Pix QR Code. | Deixe vazio: o teste do Pix QR Code preenche; o "Cancelar cobrança" usa. |
+| `CARD_PAYMENT_LINK_ID` | não | ID do link pago no cartão de crédito. | Deixe vazio: o teste de cartão preenche; o "Comprovante em PDF" usa. |
 | `ID_LOG` | não | Não é usada pela collection. Veio do repositório original. | Deixe vazio. |
 | `CUSTOMER_NAME` | não | Nome do pagador. | Gerado (nome fictício). |
 | `CUSTOMER_EMAIL` | não | E-mail do pagador. | Gerado (`qa.<horário>@example.com`, domínio de teste). |
@@ -85,7 +89,7 @@ CLIENT_ID="<client id>" CLIENT_SECRET="<client secret>" npm run postman:v2
 - Com `--client-id` e `--client-secret`, o secret fica no histórico do terminal. Prefira as variáveis de ambiente ou a pergunta interativa.
 - Outros argumentos vão direto para o newman: `./run.sh --api v1 --folder "Autenticação"` roda só uma pasta da collection.
 
-Atenção: as cobranças avulsas (Bolepix e cartão) criam cobranças de verdade no SANDBOX. Se o adquirente recusar o cartão de teste, só o teste de cartão falha.
+Atenção: as cobranças avulsas (Bolepix, cartão e Pix QR Code) criam cobranças de verdade no SANDBOX. Se o adquirente recusar o cartão de teste, falham só o teste de cartão e o sucesso do "Comprovante em PDF", que depende dele.
 
 ## V1 ou V2: teste de paridade
 
@@ -107,3 +111,5 @@ A fonte da verdade é o `collection.json` deste repositório, não o workspace d
 3. Antes de commitar, apague de `info` os campos `_exporter_id` e `_collection_link`, que o Postman recria a cada exportação. Mantenha `_postman_id` (evita collection duplicada ao importar de novo) e `schema`.
 
 O pagamento com cartão usa 1 parcela: o cartão de teste padrão (`CARD_NUMBER`) só é aprovado à vista no simulador da V2.
+
+O teste do cartão confere no corpo, e não só pelo 201, que a transação foi aprovada: aprovado é `status` `PENDENTE`; `DECLINED` ou mensagem de negada reprovam.
