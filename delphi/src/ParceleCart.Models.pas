@@ -695,6 +695,7 @@ type
   /// <summary>Objeto SaleListNode da API.</summary>
   TSaleListNode = record
     id: string;
+    /// <summary>Data da venda. Pode vir `null` em vendas antigas sem data registrada. Pode vir nulo (fica vazio).</summary>
     dateOfSale: string;
     /// <summary>Pode vir nulo (fica vazio).</summary>
     dateOfReceivables: string;
@@ -741,6 +742,7 @@ type
   /// <summary>Objeto SaleDetail da API.</summary>
   TSaleDetail = record
     id: string;
+    /// <summary>Data da venda. Pode vir `null` em vendas antigas sem data registrada. Pode vir nulo (fica vazio).</summary>
     dateOfSale: string;
     /// <summary>True quando valueLiquid tem valor (veio na resposta ou deve ser enviado).</summary>
     HasValueLiquid: Boolean;

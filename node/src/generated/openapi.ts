@@ -795,7 +795,8 @@ export interface components {
         };
         SaleListNode: {
             id?: string;
-            dateOfSale?: string;
+            /** @description Data da venda. Pode vir `null` em vendas antigas sem data registrada. */
+            dateOfSale?: string | null;
             dateOfReceivables?: string | null;
             /** @description Valor líquido, em reais. */
             valueLiquid?: number;
@@ -821,7 +822,8 @@ export interface components {
         };
         SaleDetail: {
             id?: string;
-            dateOfSale?: string;
+            /** @description Data da venda. Pode vir `null` em vendas antigas sem data registrada. */
+            dateOfSale?: string | null;
             /** @description Valor líquido, em reais. */
             valueLiquid?: number;
             /** @description Valor bruto, em reais. */

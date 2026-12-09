@@ -660,7 +660,8 @@ class OrderUpsertRequest(_OrderUpsertRequestRequired, total=False):
 
 class SaleListNode(TypedDict, total=False):
     id: str
-    dateOfSale: str
+    dateOfSale: Optional[str]
+    """Data da venda. Pode vir `null` em vendas antigas sem data registrada."""
     dateOfReceivables: Optional[str]
     valueLiquid: float
     """Valor líquido, em reais."""
@@ -690,7 +691,8 @@ class SaleListResponse(TypedDict, total=False):
 
 class SaleDetail(TypedDict, total=False):
     id: str
-    dateOfSale: str
+    dateOfSale: Optional[str]
+    """Data da venda. Pode vir `null` em vendas antigas sem data registrada."""
     valueLiquid: float
     """Valor líquido, em reais."""
     valueBrute: float

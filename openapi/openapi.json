@@ -2831,7 +2831,11 @@
             "type": "string"
           },
           "dateOfSale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Data da venda. Pode vir `null` em vendas antigas sem data registrada."
           },
           "dateOfReceivables": {
             "type": [
@@ -2909,7 +2913,11 @@
             "type": "string"
           },
           "dateOfSale": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Data da venda. Pode vir `null` em vendas antigas sem data registrada."
           },
           "valueLiquid": {
             "type": "number",
