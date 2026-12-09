@@ -20,7 +20,8 @@ namespace ParceleCart.Sdk
         public string Id { get; set; }
 
         /// <summary>
-        /// Campo <c>dateOfSale</c>.
+        /// Data da venda. Pode vir <c>null</c> em vendas antigas sem data registrada.
+        /// <para>Pode vir <c>null</c>.</para>
         /// </summary>
         [JsonProperty("dateOfSale")]
         public string DateOfSale { get; set; }

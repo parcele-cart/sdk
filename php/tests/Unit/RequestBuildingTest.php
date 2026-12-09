@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace ParceleCart\Sdk\Tests\Unit;
 
+use ParceleCart\Sdk\Model\CreditCardChargeRequestPaymentFeePayer;
+use ParceleCart\Sdk\Model\CreditCardChargeResultFeePayer;
 use ParceleCart\Sdk\Model\DateType;
+use ParceleCart\Sdk\Model\FeeSimulationRequest;
+use ParceleCart\Sdk\Model\FeeSimulationRequestFeePayer;
 use ParceleCart\Sdk\Model\LinkMethod;
 use ParceleCart\Sdk\Model\ListSalesParams;
 use ParceleCart\Sdk\Model\ListSalesParamsTypeOfPayment;
@@ -191,6 +195,40 @@ final class RequestBuildingTest extends ClientTestCase
         self::assertSame($body, $transport->body(1));
         self::assertSame('application/json', $transport->requests[1]->getHeader('Content-Type'));
         self::assertSame(self::BASE . '/v1/order', $transport->requests[1]->getUrl());
+    }
+
+    /**
+     * @testdox U15 feePayer é opcional: vai como veio e, sem ele, fica de fora
+     */
+    public function testU15FeePayerIsOptional(): void
+    {
+        $paid = Fixtures::load('credit-card-pay');
+        $paid['feePayer'] = 'ESTABLISHMENT';
+        $transport = new FakeTransport(
+            FakeTransport::json(200, Fixtures::load('auth-login')),
+            FakeTransport::json(201, $paid),
+            FakeTransport::json(201, Fixtures::load('credit-card-pay')),
+            FakeTransport::json(200, []),
+            FakeTransport::json(200, [])
+        );
+        $parcelecart = self::client($transport);
+        $request = self::cardRequest();
+        $request['payment']['feePayer'] = CreditCardChargeRequestPaymentFeePayer::ESTABLISHMENT;
+        $simulation = new FeeSimulationRequest();
+        $simulation->value = 10000;
+        $simulation->typeOut = 'CENTS';
+        $simulation->feePayer = FeeSimulationRequestFeePayer::CUSTOMER;
+
+        $result = $parcelecart->charges()->payWithCreditCard($request);
+        $parcelecart->charges()->payWithCreditCard(self::cardRequest());
+        $parcelecart->simulator()->consultPaymentFees($simulation);
+        $parcelecart->simulator()->consultPaymentFees(['value' => 10000, 'typeOut' => 'CENTS']);
+
+        self::assertSame(CreditCardChargeResultFeePayer::ESTABLISHMENT, $result->feePayer);
+        self::assertSame('{"paymentMethod":"CREDIT_CARD","installment":1,"feePayer":"ESTABLISHMENT"}', json_encode($transport->body(1)['payment']));
+        self::assertSame('{"paymentMethod":"CREDIT_CARD","installment":1}', json_encode($transport->body(2)['payment']));
+        self::assertSame('{"value":10000,"typeOut":"CENTS","feePayer":"CUSTOMER"}', $transport->requests[3]->getBody());
+        self::assertSame('{"value":10000,"typeOut":"CENTS"}', $transport->requests[4]->getBody());
     }
 
     /**

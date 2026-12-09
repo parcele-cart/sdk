@@ -35,6 +35,11 @@ final class SaleListNode implements ModelInterface
 {
     public ?string $id = null;
 
+    /**
+     * Data da venda. Pode vir `null` em vendas antigas sem data registrada.
+     *
+     * Pode vir `null`.
+     */
     public ?string $dateOfSale = null;
 
     /**

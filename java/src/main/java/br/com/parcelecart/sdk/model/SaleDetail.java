@@ -121,7 +121,9 @@ public class SaleDetail {
     }
 
     /**
-     * Devolve o campo {@code dateOfSale}.
+     * Devolve o campo {@code dateOfSale}: data da venda. Pode vir {@code null} em vendas antigas sem data registrada.
+     *
+     * <p>A API pode devolver {@code null} neste campo.
      *
      * @return o valor de {@code dateOfSale}, ou {@code null} se ausente
      */
@@ -130,7 +132,9 @@ public class SaleDetail {
     }
 
     /**
-     * Define o campo {@code dateOfSale}.
+     * Define o campo {@code dateOfSale}: data da venda. Pode vir {@code null} em vendas antigas sem data registrada.
+     *
+     * <p>A API pode devolver {@code null} neste campo.
      *
      * @param dateOfSale o novo valor de {@code dateOfSale}
      */

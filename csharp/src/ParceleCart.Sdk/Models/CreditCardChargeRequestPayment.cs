@@ -25,5 +25,11 @@ namespace ParceleCart.Sdk
         /// </summary>
         [JsonProperty("installment")]
         public int Installment { get; set; }
+
+        /// <summary>
+        /// Opcional. Quem paga a taxa do cartão nesta cobrança: <c>CUSTOMER</c> (repassa: o cartão é cobrado com a taxa por cima e o estabelecimento recebe o valor do serviço) ou <c>ESTABLISHMENT</c> (absorve: o cartão é cobrado no valor do serviço e o estabelecimento recebe descontada a taxa). Com o campo, <c>paymentLink.valueBrute</c> é o valor do serviço. Sem o campo, vale o cálculo de sempre: <c>valueBrute</c> é o valor cobrado no cartão, a cobrança nasce com <c>valueBrute</c> menos a taxa da parcela e o pagador paga a taxa.
+        /// </summary>
+        [JsonProperty("feePayer")]
+        public CreditCardChargeRequestPaymentFeePayer? FeePayer { get; set; }
     }
 }

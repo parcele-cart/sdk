@@ -29,5 +29,11 @@ namespace ParceleCart.Sdk
         /// </summary>
         [JsonProperty("message")]
         public string Message { get; set; }
+
+        /// <summary>
+        /// Só quando o pedido trouxe <c>payment.feePayer</c>: quem pagou a taxa nesta cobrança.
+        /// </summary>
+        [JsonProperty("feePayer")]
+        public CreditCardChargeResultFeePayer? FeePayer { get; set; }
     }
 }

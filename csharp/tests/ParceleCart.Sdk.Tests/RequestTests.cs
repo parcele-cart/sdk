@@ -204,6 +204,36 @@ namespace ParceleCart.Sdk.Tests
             Assert.Equal("application/json", fake.Calls[1].Header("Content-Type"));
         }
 
+        [Fact(DisplayName = "U15 feePayer é opcional: vai como veio e, sem ele, fica de fora")]
+        public async Task U15_FeePayer_OptionalSentAsGiven()
+        {
+            var fake = new FakeHandler(
+                Respond.Fixture(200, "auth-login"),
+                Respond.Json(201, "{\"idPaymentLink\":\"link-1\",\"status\":\"PAGO\",\"feePayer\":\"ESTABLISHMENT\"}"),
+                Respond.Fixture(201, "credit-card-pay"),
+                Respond.Json(200, new { }),
+                Respond.Json(200, new { }));
+            var parcelecart = TestClient.Create(fake);
+            var withFeePayer = TestClient.CardRequest();
+            withFeePayer.Payment.FeePayer = CreditCardChargeRequestPaymentFeePayer.Establishment;
+
+            var result = await parcelecart.Charges.PayWithCreditCardAsync(withFeePayer);
+            await parcelecart.Charges.PayWithCreditCardAsync(TestClient.CardRequest());
+            await parcelecart.Simulator.ConsultPaymentFeesAsync(new FeeSimulationRequest
+            {
+                Value = 10000,
+                TypeOut = TypeOut.Cents,
+                FeePayer = FeeSimulationRequestFeePayer.Customer,
+            });
+            await parcelecart.Simulator.ConsultPaymentFeesAsync(new FeeSimulationRequest { Value = 10000, TypeOut = TypeOut.Cents });
+
+            Assert.Equal(CreditCardChargeResultFeePayer.Establishment, result.FeePayer);
+            Assert.Equal("ESTABLISHMENT", (string)Newtonsoft.Json.Linq.JObject.Parse(fake.Calls[1].Body)["payment"]["feePayer"]);
+            Assert.Null(Newtonsoft.Json.Linq.JObject.Parse(fake.Calls[2].Body)["payment"]["feePayer"]);
+            Assert.Equal("{\"value\":10000,\"typeOut\":\"CENTS\",\"feePayer\":\"CUSTOMER\"}", fake.Calls[3].Body);
+            Assert.Equal("{\"value\":10000,\"typeOut\":\"CENTS\"}", fake.Calls[4].Body);
+        }
+
         [Fact(DisplayName = "U17 id vazio é recusado antes de chamar a API (já na chamada, antes da Task)")]
         public void U17_EmptyId_RejectedBeforeCall()
         {

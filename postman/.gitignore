@@ -1,0 +1,11 @@
+# Ambientes reais (com credenciais): nunca versionar. Só os *.example.json vão para o git.
+*.postman_environment.json
+.env
+.env.*
+
+# Saídas do newman
+newman/
+*.html
+*.xml
+
+node_modules/

@@ -68,10 +68,12 @@ __all__ = [
     "PixQrCodeResultPixQrCode",
     "PixQrCodeResult",
     "CreditCardChargeRequestPaymentPaymentMethod",
+    "CreditCardChargeRequestPaymentFeePayer",
     "CreditCardChargeRequestPayment",
     "CreditCardChargeRequestPaymentLink",
     "CreditCardChargeRequest",
     "CreditCardChargeResultStatus",
+    "CreditCardChargeResultFeePayer",
     "CreditCardChargeResult",
     "OrderUpsertRequest",
     "SaleListNode",
@@ -82,6 +84,7 @@ __all__ = [
     "ReceivableDaily",
     "ReceivableMonthlyItem",
     "ReceivableMonthly",
+    "FeeSimulationRequestFeePayer",
     "FeeSimulationRequest",
     "FeeSimulationCondition",
     "FeeSimulationResult",
@@ -577,10 +580,33 @@ class PixQrCodeResult(TypedDict, total=False):
 CreditCardChargeRequestPaymentPaymentMethod = Literal["CREDIT_CARD"]
 
 
-class CreditCardChargeRequestPayment(TypedDict):
+CreditCardChargeRequestPaymentFeePayer = Literal["CUSTOMER", "ESTABLISHMENT"]
+"""
+Opcional. Quem paga a taxa do cartão nesta cobrança: `CUSTOMER` (repassa: o cartão é cobrado com a
+taxa por cima e o estabelecimento recebe o valor do serviço) ou `ESTABLISHMENT` (absorve: o cartão
+é cobrado no valor do serviço e o estabelecimento recebe descontada a taxa). Com o campo,
+`paymentLink.valueBrute` é o valor do serviço. **Sem o campo**, vale o cálculo de sempre:
+`valueBrute` é o valor cobrado no cartão, a cobrança nasce com `valueBrute` menos a taxa da parcela
+e o pagador paga a taxa.
+"""
+
+
+class _CreditCardChargeRequestPaymentRequired(TypedDict):
     paymentMethod: CreditCardChargeRequestPaymentPaymentMethod
     installment: int
     """Número de parcelas."""
+
+
+class CreditCardChargeRequestPayment(_CreditCardChargeRequestPaymentRequired, total=False):
+    feePayer: CreditCardChargeRequestPaymentFeePayer
+    """
+    Opcional. Quem paga a taxa do cartão nesta cobrança: `CUSTOMER` (repassa: o cartão é cobrado
+    com a taxa por cima e o estabelecimento recebe o valor do serviço) ou `ESTABLISHMENT` (absorve:
+    o cartão é cobrado no valor do serviço e o estabelecimento recebe descontada a taxa). Com o
+    campo, `paymentLink.valueBrute` é o valor do serviço. **Sem o campo**, vale o cálculo de
+    sempre: `valueBrute` é o valor cobrado no cartão, a cobrança nasce com `valueBrute` menos a
+    taxa da parcela e o pagador paga a taxa.
+    """
 
 
 class CreditCardChargeRequestPaymentLink(TypedDict):
@@ -608,12 +634,18 @@ CreditCardChargeResultStatus = Literal[
 """Status da cobrança."""
 
 
+CreditCardChargeResultFeePayer = Literal["CUSTOMER", "ESTABLISHMENT"]
+"""Só quando o pedido trouxe `payment.feePayer`: quem pagou a taxa nesta cobrança."""
+
+
 class CreditCardChargeResult(TypedDict, total=False):
     idPaymentLink: str
     status: CreditCardChargeResultStatus
     """Status da cobrança."""
     message: str
     """Mensagem amigável de status."""
+    feePayer: CreditCardChargeResultFeePayer
+    """Só quando o pedido trouxe `payment.feePayer`: quem pagou a taxa nesta cobrança."""
 
 
 class _OrderUpsertRequestRequired(TypedDict):
@@ -628,7 +660,8 @@ class OrderUpsertRequest(_OrderUpsertRequestRequired, total=False):
 
 class SaleListNode(TypedDict, total=False):
     id: str
-    dateOfSale: str
+    dateOfSale: Optional[str]
+    """Data da venda. Pode vir `null` em vendas antigas sem data registrada."""
     dateOfReceivables: Optional[str]
     valueLiquid: float
     """Valor líquido, em reais."""
@@ -658,7 +691,8 @@ class SaleListResponse(TypedDict, total=False):
 
 class SaleDetail(TypedDict, total=False):
     id: str
-    dateOfSale: str
+    dateOfSale: Optional[str]
+    """Data da venda. Pode vir `null` em vendas antigas sem data registrada."""
     valueLiquid: float
     """Valor líquido, em reais."""
     valueBrute: float
@@ -711,6 +745,14 @@ ReceivableMonthly = List[ReceivableMonthlyItem]
 """Um item por dia do mês."""
 
 
+FeeSimulationRequestFeePayer = Literal["CUSTOMER", "ESTABLISHMENT"]
+"""
+Opcional. Quem paga a taxa do cartão de crédito na simulação: `CUSTOMER` (repassa: `total_amount`
+com a taxa por cima do valor) ou `ESTABLISHMENT` (absorve: `total_amount` igual ao valor). **Sem o
+campo**, a simulação repassa, como sempre (o mesmo que `CUSTOMER`).
+"""
+
+
 class _FeeSimulationRequestRequired(TypedDict):
     typeOut: TypeOut
 
@@ -718,6 +760,12 @@ class _FeeSimulationRequestRequired(TypedDict):
 class FeeSimulationRequest(_FeeSimulationRequestRequired, total=False):
     value: int
     """Valor a simular, em centavos."""
+    feePayer: FeeSimulationRequestFeePayer
+    """
+    Opcional. Quem paga a taxa do cartão de crédito na simulação: `CUSTOMER` (repassa:
+    `total_amount` com a taxa por cima do valor) ou `ESTABLISHMENT` (absorve: `total_amount` igual
+    ao valor). **Sem o campo**, a simulação repassa, como sempre (o mesmo que `CUSTOMER`).
+    """
 
 
 class FeeSimulationCondition(TypedDict, total=False):
