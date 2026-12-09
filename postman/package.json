@@ -1,0 +1,16 @@
+{
+  "name": "saturno-collection",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "./run.sh",
+    "postman:v1": "./run.sh --api v1",
+    "postman:v2": "./run.sh --api v2"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "newman": "^6.0.0"
+  }
+}
